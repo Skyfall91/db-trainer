@@ -7,6 +7,7 @@
 import { DATA_A, DATA_B, HOCHSCHULE_SCHEMA, HOCHSCHULE_TABLES } from './hochschule';
 import { GASTRO_A, GASTRO_B, GASTRO_RELATIONS, GASTRO_SCHEMA } from './scenarios/gastro';
 import { MARKTPLATZ_A, MARKTPLATZ_B, MARKTPLATZ_RELATIONS, MARKTPLATZ_SCHEMA, MARKTPLATZ_TABLES } from './scenarios/marktplatz';
+import { FIRMA_A, FIRMA_B, FIRMA_RELATIONS, FIRMA_SCHEMA } from './scenarios/firma';
 import { PROJEKTE_A, PROJEKTE_B, PROJEKTE_RELATIONS, PROJEKTE_SCHEMA } from './scenarios/projekte';
 
 export interface Scenario {
@@ -63,6 +64,17 @@ export const scenarios: Scenario[] = [
     dataB: PROJEKTE_B,
     tables: ['Abteilung', 'Mitarbeiter', 'Projekt', 'Arbeitet_in'],
     relations: PROJEKTE_RELATIONS,
+  },
+  {
+    id: 'firma',
+    name: 'Firma',
+    description: 'Eine Tabelle mit Mitarbeitern, Abteilung, Gehalt und Arbeitszeit: die Abfragen aus dem 7. Übungsblatt.',
+    origin: 'Übung 7 (SELECT-Befehle)',
+    schema: FIRMA_SCHEMA,
+    dataA: FIRMA_A,
+    dataB: FIRMA_B,
+    tables: ['Mitarbeiter'],
+    relations: FIRMA_RELATIONS,
   },
   {
     id: 'marktplatz',

@@ -71,6 +71,31 @@ export function registerOracleFunctions(db: Database) {
   // SQLite unterscheidet Funktionen nach der Anzahl der Argumente: REGEXP_LIKE(text, muster [, flags])
   db.create_function('REGEXP_LIKE', (s: unknown, p: unknown) => regexpLike(s, p));
   db.create_function('REGEXP_LIKE', (s: unknown, p: unknown, f: unknown) => regexpLike(s, p, f));
+  // Datumsfunktionen und Rundung wie in Oracle
+  const ymd = (v: unknown) => {
+    const m = String(v ?? '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? { y: +m[1], m: +m[2], d: +m[3] } : null;
+  };
+  const daysIn = (y: number, m: number) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+  // MONTHS_BETWEEN(a, b): ganze Monate plus Resttage als Bruchteil von 31 (bei gleichem Tag oder zwei Monatsenden ganzzahlig)
+  db.create_function('MONTHS_BETWEEN', (a: unknown, b: unknown) => {
+    const x = ymd(a);
+    const y = ymd(b);
+    if (!x || !y) return null as never;
+    const months = (x.y - y.y) * 12 + (x.m - y.m);
+    const lastX = x.d === daysIn(x.y, x.m);
+    const lastY = y.d === daysIn(y.y, y.m);
+    if (x.d === y.d || (lastX && lastY)) return months as never;
+    return (months + (x.d - y.d) / 31) as never;
+  });
+  db.create_function('FLOOR', (n: unknown) => (n == null ? null : Math.floor(Number(n))) as never);
+  db.create_function('CEIL', (n: unknown) => (n == null ? null : Math.ceil(Number(n))) as never);
+  db.create_function('TRUNC', (n: unknown) => (n == null ? null : Math.trunc(Number(n))) as never);
+  db.create_function('TRUNC', (n: unknown, d: unknown) => {
+    if (n == null) return null as never;
+    const f = 10 ** Number(d ?? 0);
+    return (Math.trunc(Number(n) * f) / f) as never;
+  });
   // Oracle: LIKE unterscheidet Gross-/Kleinschreibung, SQLite standardmaessig nicht
   db.exec('PRAGMA case_sensitive_like=ON');
   // DUAL wie in Oracle
@@ -123,11 +148,17 @@ export function rewriteQuery(stmt: string): string {
   return outsideStrings(stmt, (p) =>
     p
       .replace(/\bSYSDATE\b/gi, "date('now')")
+      // Oracle teilt immer als Dezimalzahl (7 / 2 = 3,5), SQLite teilt zwei ganze Zahlen ganzzahlig
+      .replace(/(?<![*/])\/(?![*/])/g, ' * 1.0 / ')
       .replace(/\bMINUS\b/gi, 'EXCEPT')
       .replace(/\bFETCH\s+(?:FIRST|NEXT)\s+(\d+)\s+ROWS?\s+ONLY\b/gi, 'LIMIT $1')
       .replace(/\bOFFSET\s+(\d+)\s+ROWS?\b/gi, 'OFFSET $1'),
   )
     .replace(/\bDATE\s+('\d{4}-\d{2}-\d{2}')/gi, '$1')
+    // EXTRACT(YEAR|MONTH|DAY FROM datum) gibt es in SQLite nicht
+    .replace(/\bEXTRACT\s*\(\s*(YEAR|MONTH|DAY)\s+FROM\s+((?:[^()]|\([^()]*\))+?)\s*\)/gi, (_m, unit: string, expr: string) =>
+      `CAST(strftime('${{ YEAR: '%Y', MONTH: '%m', DAY: '%d' }[unit.toUpperCase() as 'YEAR']}', ${expr}) AS INTEGER)`,
+    )
     // Oracle erlaubt einen Alias ohne AS auch bei UPDATE und DELETE: UPDATE Hersteller h SET ...
     .replace(/^(\s*UPDATE\s+[\p{L}_][\p{L}\p{N}_$#]*)\s+(?!SET\b)([\p{L}_][\p{L}\p{N}_$#]*)\s+SET\b/iu, '$1 AS $2 SET')
     .replace(/^(\s*DELETE\s+FROM\s+[\p{L}_][\p{L}\p{N}_$#]*)\s+(?!WHERE\b)([\p{L}_][\p{L}\p{N}_$#]*)(\s+WHERE\b)/iu, '$1 AS $2$3');

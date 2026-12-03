@@ -19,7 +19,7 @@ describe('Themen nach Vorlesungsfolien', () => {
     for (const e of [...nfExercises, ...ddlExercises, ...sqlExercises]) expect(topicById(e.topicId), e.id).toBeDefined();
     for (const e of nfExercises) expect(topicById(e.topicId)!.chapter).toBe('05');
     for (const e of ddlExercises) expect(topicById(e.topicId)!.chapter).toBe('06');
-    for (const e of sqlExercises) expect(topicById(e.topicId)!.chapter).toBe('SQL');
+    for (const e of sqlExercises) expect(['SQL', '09'], e.id).toContain(topicById(e.topicId)!.chapter);
   });
 
   it('jedes Thema hat mindestens zwei Aufgaben oder Fragen und mindestens eine Wissensfrage', () => {

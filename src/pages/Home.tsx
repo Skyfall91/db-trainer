@@ -50,10 +50,16 @@ const modules: Module[] = [
     href: '#/dml',
   },
   {
+    title: L('Relationale Algebra'),
+    script: L('Skript 09'),
+    text: L('Projektion, Selektion und Umbenennung: Anfragen als Ausdruck schreiben und das Ergebnis bestimmen.'),
+    href: '#/algebra',
+  },
+  {
     title: L('SQL-DQL'),
-    script: L('Folgekapitel'),
-    text: L('Abfragen mit SELECT, Joins, Gruppierung und Unterabfragen.'),
-    soon: true,
+    script: L('Skript 09 · Übung 7'),
+    text: L('Abfragen mit SELECT: Spalten, Ausdrücke, Funktionen, Aggregation, GROUP BY, HAVING und ORDER BY. Joins und Unterabfragen folgen.'),
+    href: '#/dql',
   },
   {
     title: L('Transaktionen und ACID'),

@@ -55,6 +55,11 @@ export const topics: Topic[] = [
   { id: '08-isolation', chapter: '08', title: 'Isolation: Probleme, Sperren und Isolationsebenen', slides: 'Lost Update, Dirty Read, Phantom-Problem, Sperrebenen, Read Committed, Serializable' },
   { id: '08-durability', chapter: '08', title: 'Durability, Logging und Recovery', slides: 'Log, Write-Ahead-Logging, Buffer-/Recovery-Manager, Transaktionsrecovery, Crash Recovery mit REDO und UNDO' },
 
+  // 09 SQL-DQL 1: Relationale Algebra und SELECT
+  { id: '09-ra', chapter: '09', title: 'Relationale Algebra: Projektion, Selektion, Umbenennung', slides: 'π, σ, Umbenennung, Unterschiede zu SQL (NULL, Mengen und Multimengen)' },
+  { id: '09-select', chapter: '09', title: 'SELECT: Spalten, Ausdrücke und Funktionen', slides: 'SELECT, DISTINCT, AS, arithmetische Ausdrücke, LENGTH, SUBSTR, EXTRACT, MONTHS_BETWEEN, NVL' },
+  { id: '09-agg', chapter: '09', title: 'Aggregation, GROUP BY, HAVING und ORDER BY', slides: 'COUNT, SUM, AVG, MIN, MAX, GROUP BY, HAVING, ORDER BY' },
+
   // SQL-DML/DQL
   { id: 'sql-select', chapter: 'SQL', title: 'SELECT, WHERE, ORDER BY', slides: 'Projektion, Selektion, Sortierung, LIKE, NULL' },
   { id: 'sql-funktionen', chapter: 'SQL', title: 'Zeilen- und Datumsfunktionen', slides: 'NVL, UPPER, TO_DATE, TO_CHAR' },

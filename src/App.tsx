@@ -25,6 +25,7 @@ import { DmlErrorPage } from './pages/DmlErrorPage';
 import { DmlMixPage } from './pages/DmlMixPage';
 import { DmlOverview } from './pages/DmlOverview';
 import { ProvokePage } from './pages/ProvokePage';
+import { AlgebraPage } from './pages/AlgebraPage';
 import { TransactionPage } from './pages/TransactionPage';
 
 // Hash-Routing: funktioniert statisch ueberall, auch in iFrame und ILIAS-Lernmodul.
@@ -50,6 +51,10 @@ function route(page?: string, id?: string, id2?: string): ReactNode {
       return id ? <DdlExercisePage key={id} id={id} /> : <DdlList />;
     case 'sql':
       return id === 'spielwiese' ? <Playground /> : id ? <SqlExercisePage key={id} id={id} /> : <SqlList />;
+    case 'algebra':
+      return <AlgebraPage />;
+    case 'dql':
+      return <SqlList mode="dql" />;
     case 'modellierung':
       return <ErPage key={id ?? 'kard'} initialTab={id === 'spezialisierung' ? 'spez' : 'kard'} />;
     case 'relationen':
@@ -90,6 +95,8 @@ const PAGE_TITLE: Record<string, string> = {
   normalisierung: 'Normalisierung',
   ddl: 'SQL-DDL',
   sql: 'SQL-DML: Daten ändern',
+  dql: 'SQL-DQL: Abfragen',
+  algebra: 'Relationale Algebra',
   dml: 'SQL-DML',
   transaktionen: 'Transaktionen und ACID',
   modellierung: 'Modellierung',
