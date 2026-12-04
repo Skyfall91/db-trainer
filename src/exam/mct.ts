@@ -1,4 +1,4 @@
-// MCT-Format wie im ILIAS-Test der Vorlesung: eine Auswahlfrage pro Seite, eine Frage pro Minute (30 Minuten = 30 Fragen).
+// MCT-Format: eine Auswahlfrage pro Seite, eine Frage pro Minute (30 Minuten = 30 Fragen).
 // Die Fragetypen:
 //   1. ER-Modell zu einer Anforderung waehlen        (1 P.)
 //   2. ER-Modell mit mehreren Entitaeten waehlen     (4 P.)
@@ -521,26 +521,25 @@ export function mctCounts(n: number): number[] {
   return c;
 }
 
-/** Ein MCT mit `count` Fragen (eine pro Minute), eine Frage pro Seite, nach Skripten sortiert */
-export function buildMct(r: Rnd, avoid: string[] = [], count = 30): MctItem[] {
+/** Ein MCT mit `count` Fragen (eine pro Minute), eine Frage pro Seite, nach Kapiteln oder komplett gemischt. */
+export function buildMct(r: Rnd, avoid: string[] = [], count = 30, order: 'chapter' | 'mixed' = 'chapter'): MctItem[] {
   const seen = [...avoid];
   const out: MctItem[] = [];
   mctCounts(count).forEach((n, t) => {
     for (let i = 0; i < n; i++) out.push(MIX[t].make(r, seen));
   });
-  // Reihenfolge wie im Skript (02, 03, 04, 05, 06, SQL), innerhalb eines Kapitels gemischt
-  const byCh = (it: MctItem) => it.chapter;
-  const chapters = [...new Set(out.map(byCh))].sort();
-  const ordered = chapters.flatMap((ch) => shuffle(out.filter((it) => byCh(it) === ch), r));
+  // Die Themenanteile kommen aus MIX/mctCounts und bleiben bei beiden Reihenfolgen gleich.
+  const chapterOrder = [...new Set(out.map((it) => it.chapter))].sort().flatMap((ch) => shuffle(out.filter((it) => it.chapter === ch), r));
   // Gesamtpunktzahl: zwei Punkte pro Frage (30 Minuten = 30 Fragen = 60 Punkte), Rest auf die Tabellenfragen verteilt
-  const flex = ordered.filter((it) => it.kind === 'tf');
-  let diff = 2 * count - ordered.reduce((a, it) => a + it.points, 0);
+  const flex = chapterOrder.filter((it) => it.kind === 'tf');
+  let diff = 2 * count - chapterOrder.reduce((a, it) => a + it.points, 0);
   for (let k = 0, guard = 0; diff !== 0 && flex.length && guard < 2000; k = (k + 1) % flex.length, guard++) {
     const step = diff > 0 ? 1 : -1;
     if (flex[k].points + step < 2) continue;
     flex[k].points += step;
     diff -= step;
   }
+  const ordered = order === 'mixed' ? shuffle([...chapterOrder], r) : chapterOrder;
   const ids = new Map<string, number>();
   return ordered.map((it) => {
     const k = (ids.get(it.id) ?? 0) + 1;

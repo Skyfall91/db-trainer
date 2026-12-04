@@ -4,9 +4,9 @@
 // Speicherort:
 //   - immer im Browser (localStorage)
 //   - zusaetzlich in der Lernplattform, wenn der Trainer als SCORM-Paket laeuft
-//     (z. B. in ILU/ILIAS): dann haengt der Fortschritt am Login der Person und ist
+//     (z. B. in einem LMS): dann haengt der Fortschritt am Login der Person und ist
 //     auf jedem Geraet verfuegbar. Es werden keine Daten an Dritte uebertragen.
-//   - Export/Import als Datei fuer den Wechsel zwischen Geraeten ausserhalb von ILU
+//   - Export/Import als Datei fuer den Wechsel zwischen Geraeten ausserhalb von Lernplattform
 
 import { useSyncExternalStore } from 'react';
 import { FULL_EXAM_CHAPTERS, type Chapter } from './content/mcQuestions';
@@ -54,7 +54,7 @@ function parse(raw: string | null): ProgressData | null {
   return null;
 }
 
-/** Vereinigt zwei Staende (z. B. Browser und ILU): nichts geht verloren. */
+/** Vereinigt zwei Staende (z. B. Browser und Lernplattform): nichts geht verloren. */
 export function mergeProgress(a: ProgressData, b: ProgressData): ProgressData {
   const items: Record<string, ItemStat> = { ...a.items };
   for (const [k, s] of Object.entries(b.items)) if (!items[k] || s[3] > items[k][3]) items[k] = s;
@@ -206,7 +206,7 @@ export function importProgress(json: string): boolean {
 
 export function storageLabel(): string {
   return scormActive()
-    ? 'Dein Fortschritt wird in der Lernplattform (z. B. ILU) unter deinem Login gespeichert und ist auf jedem Gerät verfügbar.'
+    ? 'Dein Fortschritt wird in deiner Lernplattform unter deinem Login gespeichert und ist auf jedem Gerät verfügbar.'
     : 'Dein Fortschritt wird nur in diesem Browser gespeichert. Mit „Fortschritt sichern“ nimmst du ihn auf ein anderes Gerät mit.';
 }
 

@@ -6,7 +6,7 @@ Interaktiv für **Datenbanksysteme** üben: MCT, Datenmodellierung, Normalformen
 
 ## Schwerpunkte dieser Version
 
-- **MCT im Prüfungsformat:** 30 Fragen, davon 9 zu SQL/DDL und 5 zur ER-Kardinalität.
+- **MCT im Prüfungsformat:** 30 Fragen, gemischte Frage- und Antwortreihenfolge oder Kapitelreihenfolge; davon 9 zu SQL/DDL und 5 zur ER-Kardinalität.
 - **Mehr Normalisierung:** Aufgaben zu Kandidatenschlüsseln, 2NF und 3NF mit wechselnden FDs.
 - **SQL-Praxis:** DDL, DML und DQL direkt im Browser üben und ausführen.
 - **Lernstand:** Antworten und Fortschritt im Browser behalten und exportieren.

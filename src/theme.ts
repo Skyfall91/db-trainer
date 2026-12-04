@@ -1,12 +1,11 @@
 import { assetUrl, config } from './config';
 
 /** Auswaehlbare Designs (Umschalter in der Kopfzeile, falls aktiviert) */
-export const themes = ['auto', 'neutral', 'dark', 'th-koeln'] as const;
+export const themes = ['auto', 'neutral', 'dark'] as const;
 export const THEME_LABEL: Record<string, string> = {
   auto: 'Automatisch',
   neutral: 'Hell',
   dark: 'Dunkel',
-  'th-koeln': 'TH Köln',
 };
 
 const valid = (t: string | null): t is string => !!t && (themes as readonly string[]).includes(t);

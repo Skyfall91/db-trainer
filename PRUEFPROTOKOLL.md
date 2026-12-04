@@ -26,7 +26,7 @@ Dozentenmodus, Konsole auf Fehler.
 |----|-----|--------|
 | O1 | Wissensfragen (Inhalt) | Erledigt: Antwortlängen angeglichen (144 → 32 von 198 Fragen mit eindeutig längster richtiger Antwort), Test ergänzt. Die Optionen sind redaktionell neu geschrieben und sollten vom Dozenten gegengelesen werden. |
 | O2 | Praktikum, Handy | Der Editor steht unter Aufgabe, Tipps und Schemaansicht. Beim Tippen ist die Aufgabe nicht sichtbar. |
-| O3 | Test | Echtes Handy, Querformat, Screenreader und ILU-Upload noch nicht getestet. |
+| O3 | Test | Echtes Handy, Querformat, Screenreader und Lernplattform-Upload noch nicht getestet. |
 
 ## Ohne Befund
 Konsole ohne Fehler, Ausführen und Fehlermeldung (ORA-00942) im SQL-Editor, Probeklausur bis Auswertung,
@@ -89,4 +89,4 @@ Abgesichert durch `src/sql/studentMistakes.test.ts` (42 Tests, auch: gültiges S
 - Ein Textwert in einer DATE-Spalte wird nicht auf Gültigkeit geprüft (Oracle: ORA-01861 u. a.).
 - Doppelt angeführte Namen wie `"Name"` für eine Spalte werden abgelehnt, auch wenn Oracle sie bei exakter Schreibweise zuließe. Im Unterricht kommen sie nicht vor.
 - Die Seite „Entwurf leeren“ im Dozentenmodus nutzt ein Browser-Bestätigungsfenster.
-- Weiterhin ungetestet: echtes Handy, Screenreader, ILU-Upload.
+- Weiterhin ungetestet: echtes Handy, Screenreader, Lernplattform-Upload.

@@ -44,11 +44,11 @@ export const GASTRO_RELATIONS = [
 ];
 
 export const GASTRO_A = `
-INSERT INTO Bar VALUES (1, 'Blaue Stunde', 'Köln', DATE '2015-04-01');
-INSERT INTO Bar VALUES (2, 'Rheinblick', 'Köln', DATE '2019-09-15');
-INSERT INTO Bar VALUES (3, 'Oberberg Lounge', 'Gummersbach', DATE '2021-03-12');
-INSERT INTO Bar VALUES (4, 'Kellerbar', 'Bonn', DATE '2010-11-20');
-INSERT INTO Bar VALUES (5, 'Neue Mitte', 'Köln', DATE '2026-10-01');
+INSERT INTO Bar VALUES (1, 'Blaue Stunde', 'Hamburg', DATE '2015-04-01');
+INSERT INTO Bar VALUES (2, 'Rheinblick', 'Hamburg', DATE '2019-09-15');
+INSERT INTO Bar VALUES (3, 'Oberberg Lounge', 'Siegen', DATE '2021-03-12');
+INSERT INTO Bar VALUES (4, 'Kellerbar', 'Leipzig', DATE '2010-11-20');
+INSERT INTO Bar VALUES (5, 'Neue Mitte', 'Hamburg', DATE '2026-10-01');
 
 INSERT INTO Cocktail VALUES (1, 'Mojito', 'Longdrink', 'N');
 INSERT INTO Cocktail VALUES (2, 'Caipirinha', 'Shortdrink', 'N');
@@ -104,11 +104,11 @@ INSERT INTO Karte VALUES (4, 4, 10.00);
 `;
 
 export const GASTRO_B = `
-INSERT INTO Bar VALUES (1, 'Blaue Stunde', 'Köln', DATE '2016-02-01');
-INSERT INTO Bar VALUES (4, 'Kellerbar', 'Bonn', DATE '2012-05-05');
-INSERT INTO Bar VALUES (6, 'Domblick', 'Köln', DATE '2018-07-07');
+INSERT INTO Bar VALUES (1, 'Blaue Stunde', 'Hamburg', DATE '2016-02-01');
+INSERT INTO Bar VALUES (4, 'Kellerbar', 'Leipzig', DATE '2012-05-05');
+INSERT INTO Bar VALUES (6, 'Domblick', 'Hamburg', DATE '2018-07-07');
 INSERT INTO Bar VALUES (7, 'Altstadtbar', 'Düsseldorf', DATE '2020-01-15');
-INSERT INTO Bar VALUES (8, 'Kölsche Ecke', 'Köln', DATE '2011-08-08');
+INSERT INTO Bar VALUES (8, 'Elbwinkel', 'Hamburg', DATE '2011-08-08');
 
 INSERT INTO Cocktail VALUES (1, 'Mojito', 'Longdrink', 'N');
 INSERT INTO Cocktail VALUES (3, 'Virgin Colada', 'Longdrink', 'J');

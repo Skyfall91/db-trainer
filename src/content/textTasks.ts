@@ -51,7 +51,7 @@ export interface TextTask {
   source: string;
 }
 
-const SRC = 'Nach den Hörsaalübungen aus Skript 01–03 (Schaible/Bertelsmeier, TH Köln)';
+const SRC = 'Nach den Hörsaalübungen aus Skript 01–03 (Schaible/Bertelsmeier)';
 
 export const textTasks: TextTask[] = [
   {
@@ -371,13 +371,13 @@ export const textTasks: TextTask[] = [
     topicId: '02-kardinalitaet',
     title: 'Module, Dozenten und Prüfungen',
     level: 2,
-    text: 'Eine Hochschule verwaltet Module mit Modulnummer. Jedes Modul wird von mindestens einem Dozenten gehalten. Ein Dozent hat eine Dozenten-ID und hält keine, ein oder mehrere Module. Zu einem Modul gibt es keine, eine oder mehrere Prüfungen. Eine Prüfung hat ein Datum, aber keine eigene Nummer, und gehört zu genau einem Modul.',
+    text: 'Ein Kursanbieter verwaltet Module mit Modulnummer. Jedes Modul wird von mindestens einem Dozenten gehalten. Ein Dozent hat eine Dozenten-ID und hält keine, ein oder mehrere Module. Zu einem Modul gibt es keine, eine oder mehrere Prüfungen. Eine Prüfung hat ein Datum, aber keine eigene Nummer, und gehört zu genau einem Modul.',
     entities: [
       { name: 'Dozent', key: 'Dozenten_ID', attrs: [] },
       { name: 'Modul', key: 'Modulnummer', attrs: [] },
       { name: 'Prüfung', key: '', attrs: ['Datum'], keyNote: 'Die Nummer gilt nur im Zusammenhang mit dem übergeordneten Objekt oder fehlt im Text, daher wird ein künstlicher Schlüssel gebraucht.' },
     ],
-    distractors: ['Hochschule', 'Student', 'Note', 'Raum'],
+    distractors: ['Kursanbieter', 'Student', 'Note', 'Raum'],
     relationships: [
       { e1: 'Dozent', e2: 'Modul', verb: 'hält', c12: '0N', c21: '1N', why: 'Ein Dozent hält keine, ein oder mehrere Module (0,N). Ein Modul wird von mindestens einem Dozenten gehalten (1,N). Das ist M:N.' },
       { e1: 'Modul', e2: 'Prüfung', verb: 'hat', c12: '0N', c21: '11', why: 'Ein Modul hat keine, eine oder mehrere Prüfungen (0,N). Eine Prüfung gehört zu genau einem Modul (1,1). Das ist 1:N, der Fremdschlüssel kommt in Prüfung.' },

@@ -1,6 +1,6 @@
 import type { SqlExercise } from '../sqlTypes';
 
-const SRC = 'Szenario Projekte nach den Beispielen aus Skript 03–05, Syntax nach den SQL-Syntaxdiagrammen (TH Köln)';
+const SRC = 'Szenario Projekte nach den Beispielen aus Skript 03–05, Syntax nach den SQL-Syntaxdiagrammen';
 const S = { scenario: 'projekte', source: SRC } as const;
 
 export const projekteExercises: SqlExercise[] = [
@@ -37,10 +37,10 @@ export const projekteExercises: SqlExercise[] = [
     level: 1,
     title: 'Neues Projekt',
     topic: 'INSERT mit Datum',
-    task: 'Lege das Projekt 9 an: Kürzel APP, Name Campus-App, Budget 80.000 €, Start am 01.02.2027.',
+    task: 'Lege das Projekt 9 an: Kürzel APP, Name Lernportal, Budget 80.000 €, Start am 01.02.2027.',
     hints: ["Datum: TO_DATE('01.02.2027', 'DD.MM.YYYY') oder DATE '2027-02-01'"],
     solution:
-      "INSERT INTO Projekt (Projekt_Nr, Kuerzel, Projektname, Budget, Startdatum)\nVALUES (9, 'APP', 'Campus-App', 80000, TO_DATE('01.02.2027', 'DD.MM.YYYY'));",
+      "INSERT INTO Projekt (Projekt_Nr, Kuerzel, Projektname, Budget, Startdatum)\nVALUES (9, 'APP', 'Lernportal', 80000, TO_DATE('01.02.2027', 'DD.MM.YYYY'));",
   },
 
   /* ---------- Mittel ---------- */

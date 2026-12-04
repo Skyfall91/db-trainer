@@ -57,11 +57,11 @@ export const predictTasks: PredictTask[] = [
   {
     id: 'pred-pk-doppelt',
     title: 'Doppelter Primärschlüssel',
-    script: ["INSERT INTO Kunde VALUES (2, 'Köln');", "INSERT INTO Kunde VALUES (2, 'Bonn');", 'COMMIT;'],
+    script: ["INSERT INTO Kunde VALUES (2, 'Hamburg');", "INSERT INTO Kunde VALUES (2, 'Leipzig');", 'COMMIT;'],
     question: 'Welche Lieferadresse hat der Kunde 2 danach?',
     query: 'SELECT Lieferadresse FROM Kunde WHERE ID = 2',
-    options: ['Köln', 'Bonn', 'Köln und Bonn (zwei Zeilen)', 'Es gibt keinen Kunden 2'],
-    answer: 'Köln',
+    options: ['Hamburg', 'Leipzig', 'Hamburg und Leipzig (zwei Zeilen)', 'Es gibt keinen Kunden 2'],
+    answer: 'Hamburg',
     why: 'Das erste INSERT gelingt. Das zweite scheitert am Primärschlüssel (ORA-00001), die Zeile bleibt unverändert, und das COMMIT bestätigt die erste.',
   },
   {

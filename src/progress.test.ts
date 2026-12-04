@@ -27,7 +27,7 @@ describe('Fortschritt', () => {
     expect(passStreak([exam('a', 1, 30), exam('b', 2, 10)])).toBe(0);
   });
 
-  it('Zusammenfuehren (Browser + ILU) verliert nichts', () => {
+  it('Zusammenfuehren (Browser + Lernplattform) verliert nichts', () => {
     const a: ProgressData = { v: 1, done: ['nf:x'], items: { 'mc:a': [1, 1, 1, 100] }, exams: [exam('e1', 10, 20)] };
     const b: ProgressData = { v: 1, done: ['ddl:y'], items: { 'mc:a': [2, 2, 2, 200] }, exams: [exam('e2', 5, 30), exam('e1', 10, 20)] };
     const m = mergeProgress(a, b);

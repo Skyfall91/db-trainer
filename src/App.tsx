@@ -28,7 +28,7 @@ import { ProvokePage } from './pages/ProvokePage';
 import { AlgebraPage } from './pages/AlgebraPage';
 import { TransactionPage } from './pages/TransactionPage';
 
-// Hash-Routing: funktioniert statisch ueberall, auch in iFrame und ILIAS-Lernmodul.
+// Hash-Routing: funktioniert statisch ueberall, auch in iFrames und LMS-Paketen.
 function useRoute() {
   const [hash, setHash] = useState(location.hash || '#/');
   useEffect(() => {

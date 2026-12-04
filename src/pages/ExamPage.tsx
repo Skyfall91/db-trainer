@@ -62,6 +62,7 @@ function Setup({ onStart }: { onStart: (s: ExamState) => void }) {
   const [chapters, setChapters] = useState<Chapter[]>(allChapters);
   const [minutes, setMinutes] = useState(60);
   const [allowRun, setAllowRun] = useState(false);
+  const [mctOrder, setMctOrder] = useState<'chapter' | 'mixed'>('mixed');
   const mct = format === 'mct';
   return (
     <section className="rounded-card border border-line bg-surface p-5">
@@ -78,9 +79,9 @@ function Setup({ onStart }: { onStart: (s: ExamState) => void }) {
         <label className="mt-2 flex items-start gap-2">
           <input type="radio" className="mt-1" name="fmt" checked={mct} onChange={() => (setFormat('mct'), setMinutes(30))} />
           <span>
-            MCT 1 (wie im ILIAS-Test)
+            MCT 1
             <span className="block text-sm text-muted">
-              Eine Auswahlfrage pro Minute (30 Minuten = 30 Fragen), eine Frage pro Seite, mit Zurück und Weiter: ER-Modell wählen, Primärschlüssel und 3NF beurteilen,
+              Eine Auswahlfrage pro Minute (30 Minuten = 30 Fragen), eine Frage pro Seite, mit Zurück und Weiter: ER-Modell wählen, Primärschlüssel sowie 2NF und 3NF beurteilen,
               Relationenmodell, Teiltransformationen sowie DDL- und SQL-Code lesen (etwa 30 % SQL). Je 2 Punkte pro Frage (30 Minuten = 60 Punkte), kein eigener Code.
             </span>
           </span>
@@ -94,6 +95,25 @@ function Setup({ onStart }: { onStart: (s: ExamState) => void }) {
           </span>
         </label>
       </fieldset>
+      {mct && (
+        <fieldset className="mt-4">
+          <legend className="font-semibold">Fragenreihenfolge</legend>
+          <label className="mt-2 flex items-start gap-2">
+            <input type="radio" className="mt-1" name="mct-order" checked={mctOrder === 'mixed'} onChange={() => setMctOrder('mixed')} />
+            <span>
+              Komplett gemischt
+              <span className="block text-sm text-muted">Fragen aus allen Kapiteln in zufälliger Reihenfolge.</span>
+            </span>
+          </label>
+          <label className="mt-2 flex items-start gap-2">
+            <input type="radio" className="mt-1" name="mct-order" checked={mctOrder === 'chapter'} onChange={() => setMctOrder('chapter')} />
+            <span>
+              Nach Kapiteln
+              <span className="block text-sm text-muted">Kapitel bleiben der Reihenfolge des Skripts nach sortiert.</span>
+            </span>
+          </label>
+        </fieldset>
+      )}
       {!mct && (
       <fieldset className="mt-4">
         <legend className="font-semibold">Kapitel</legend>
@@ -147,6 +167,7 @@ function Setup({ onStart }: { onStart: (s: ExamState) => void }) {
         onClick={() =>
           onStart({
             ...(mct ? { format: 'mct' as const } : {}),
+            ...(mct ? { mctOrder } : {}),
             avoid: loadSeen(),
             chapters: mct ? (['02', '03', '04', '05', '06', 'SQL'] as Chapter[]) : chapters,
             minutes,

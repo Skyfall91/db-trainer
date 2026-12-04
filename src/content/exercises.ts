@@ -1,7 +1,7 @@
 import { moreNfExercises } from './exercisesMore';
 import type { NfExercise } from './types';
 
-const SRC = 'Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)';
+const SRC = 'Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)';
 
 const baseNfExercises: NfExercise[] = [
   {
@@ -138,10 +138,10 @@ const baseNfExercises: NfExercise[] = [
       columns: ['BNR', 'BDAT', 'LNR', 'LNAME', 'LADR'],
       pk: ['BNR'],
       rows: [
-        ['1001', '04.11.2026', 'L1', 'Müller GmbH', 'Köln'],
-        ['1002', '05.11.2026', 'L2', 'Schmidt AG', 'Bonn'],
-        ['1003', '05.11.2026', 'L1', 'Müller GmbH', 'Köln'],
-        ['1004', '06.11.2026', 'L1', 'Müller GmbH', 'Köln'],
+        ['1001', '04.11.2026', 'L1', 'Müller GmbH', 'Hamburg'],
+        ['1002', '05.11.2026', 'L2', 'Schmidt AG', 'Leipzig'],
+        ['1003', '05.11.2026', 'L1', 'Müller GmbH', 'Hamburg'],
+        ['1004', '06.11.2026', 'L1', 'Müller GmbH', 'Hamburg'],
       ],
     },
     oneNF: { ok: true, issues: [] },

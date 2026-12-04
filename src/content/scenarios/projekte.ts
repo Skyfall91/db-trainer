@@ -40,10 +40,10 @@ export const PROJEKTE_RELATIONS = [
 ];
 
 export const PROJEKTE_A = `
-INSERT INTO Abteilung VALUES (1, 'IT', 'Gummersbach');
-INSERT INTO Abteilung VALUES (2, 'Vertrieb', 'Köln');
-INSERT INTO Abteilung VALUES (3, 'Personal', 'Köln');
-INSERT INTO Abteilung VALUES (4, 'Forschung', 'Gummersbach');
+INSERT INTO Abteilung VALUES (1, 'IT', 'Siegen');
+INSERT INTO Abteilung VALUES (2, 'Vertrieb', 'Hamburg');
+INSERT INTO Abteilung VALUES (3, 'Personal', 'Hamburg');
+INSERT INTO Abteilung VALUES (4, 'Forschung', 'Siegen');
 
 INSERT INTO Mitarbeiter VALUES (100, 'Weber', 1, NULL, 6200, DATE '2012-03-01');
 INSERT INTO Mitarbeiter VALUES (101, 'Kaya', 1, 100, 4800, DATE '2016-07-15');
@@ -71,9 +71,9 @@ INSERT INTO Arbeitet_in VALUES (102, 3, 'Entwicklung', 240);
 `;
 
 export const PROJEKTE_B = `
-INSERT INTO Abteilung VALUES (1, 'IT', 'Gummersbach');
-INSERT INTO Abteilung VALUES (2, 'Vertrieb', 'Köln');
-INSERT INTO Abteilung VALUES (5, 'Marketing', 'Bonn');
+INSERT INTO Abteilung VALUES (1, 'IT', 'Siegen');
+INSERT INTO Abteilung VALUES (2, 'Vertrieb', 'Hamburg');
+INSERT INTO Abteilung VALUES (5, 'Marketing', 'Leipzig');
 
 INSERT INTO Mitarbeiter VALUES (100, 'Weber', 1, NULL, 6400, DATE '2012-03-01');
 INSERT INTO Mitarbeiter VALUES (110, 'Yilmaz', 1, 100, 6600, DATE '2017-01-01');

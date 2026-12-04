@@ -1,10 +1,10 @@
 // Erzeugt aus dist/ zwei Pakete in release/:
-//   db-trainer-html.zip    -> ILIAS "HTML-Lernmodul", Moodle "Datei/Ordner", jeder Webserver
-//   db-trainer-scorm12.zip -> SCORM 1.2 (ILIAS/Moodle), speichert Fortschritt am Login und
+//   db-trainer-html.zip    -> LMS-HTML-Lernmodul, Datei-/Ordnerimport oder Webserver
+//   db-trainer-scorm12.zip -> SCORM 1.2 (LMS), speichert Fortschritt am Login und
 //                             meldet das Ergebnis der Probeklausur
 //
 // Optional mit Branding-Ordner (enthaelt config.json und brand/ mit Logo usw.):
-//   npm run package -- ../branding-meine-hochschule
+//   npm run package -- ../branding-meine-organisation
 // Benoetigt das Kommandozeilenprogramm "zip".
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';

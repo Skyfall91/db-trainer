@@ -161,7 +161,7 @@ export function FeedbackPage() {
             </button>
           </div>
           <p className="mt-2 text-sm text-muted">
-            {t('Die GitHub-Meldung braucht ein GitHub-Konto und ist öffentlich sichtbar. Ohne Konto: Text kopieren und im ILIAS-Forum antworten.')}
+            {t('Die GitHub-Meldung braucht ein GitHub-Konto und ist öffentlich sichtbar. Ohne Konto: Text kopieren und im Kursforum antworten.')}
           </p>
           {config.analyticsUrl && (
             <p className="mt-2 text-sm text-muted">
@@ -170,7 +170,7 @@ export function FeedbackPage() {
           )}
           <p role="status" className={`mt-2 text-sm font-semibold ${sent === 'fail' ? 'text-bad' : 'text-ok'}`}>
             {sent === 'ok' && t('Danke, dein Feedback ist angekommen.')}
-            {sent === 'fail' && t('Das Senden hat nicht geklappt. Du kannst den Text kopieren und im ILIAS-Forum posten.')}
+            {sent === 'fail' && t('Das Senden hat nicht geklappt. Du kannst den Text kopieren und im Kursforum posten.')}
           </p>
           <p role="status" className="mt-2 text-sm font-semibold text-ok">
             {copied ? t('Text kopiert.') : ''}

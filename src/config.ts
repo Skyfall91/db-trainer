@@ -31,7 +31,7 @@ export interface AppConfig {
   logo: string;
   /** Name der Einrichtung (Alternativtext des Logos) */
   institution: string;
-  /** 'auto' (hell/dunkel nach Systemeinstellung), 'neutral', 'dark' oder 'th-koeln' */
+  /** 'auto' (hell/dunkel nach Systemeinstellung), 'neutral' oder 'dark' */
   theme: string;
   /** Standardsprache: 'de', 'en' oder 'auto' (Browsersprache) */
   language: string;
@@ -54,7 +54,7 @@ export interface AppConfig {
   branch: string;
   /** Adresse des Sammelservers fuer die anonyme Lernstatistik (leer = keine Statistik) */
   analyticsUrl: string;
-  /** Eigener Feedbackbogen (z. B. ILIAS-Umfrage, MS Forms); leer = eingebauter Bogen mit GitHub-Meldung */
+  /** Eigener Feedbackbogen (z. B. Kursumfrage, MS Forms); leer = eingebauter Bogen mit GitHub-Meldung */
   feedbackUrl: string;
   /** E-Mail-Adresse fuer Feedback (zeigt zusaetzlich den Knopf "Per E-Mail"); leer = ausgeblendet */
   feedbackEmail: string;
@@ -73,7 +73,7 @@ export const defaults: AppConfig = {
   favicon: '',
   logo: '',
   institution: '',
-  theme: 'th-koeln',
+  theme: 'neutral',
   language: 'de',
   languageSwitcher: true,
   themeSwitcher: false,

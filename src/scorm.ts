@@ -1,5 +1,5 @@
 // Optionale SCORM-Anbindung (1.2 und 2004). Laeuft der Trainer als SCORM-Paket in
-// ILIAS/Moodle, meldet er Bearbeitung und das Ergebnis der Probeklausur an die
+// LMS, meldet er Bearbeitung und das Ergebnis der Probeklausur an die
 // Lernplattform. Ausserhalb einer Lernplattform passiert nichts.
 
 type Api12 = {
@@ -95,7 +95,7 @@ export function suspendLimit() {
   return api2004 ? 64000 : 4096;
 }
 
-/** Gespeicherter Lernstand der angemeldeten Person (ILIAS/Moodle), sonst null. */
+/** Gespeicherter Lernstand der angemeldeten Person (LMS), sonst null. */
 export function readSuspendData(): string | null {
   try {
     if (api2004) return api2004.GetValue('cmi.suspend_data') || null;

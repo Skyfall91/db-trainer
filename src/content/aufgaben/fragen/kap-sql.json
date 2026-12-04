@@ -51,12 +51,12 @@
   "id": "se-in",
   "topicId": "sql-select",
   "chapter": "SQL",
-  "question": "Was bewirkt WHERE Ort IN ('Köln', 'Bonn')?",
+  "question": "Was bewirkt WHERE Ort IN ('Hamburg', 'Leipzig')?",
   "options": [
    "Alle Zeilen",
    "Zeilen ohne Ort",
    "Zeilen, deren Ort beides gleichzeitig ist",
-   "Zeilen, deren Ort Köln oder Bonn ist"
+   "Zeilen, deren Ort Hamburg oder Leipzig ist"
   ],
   "correct": [
    3
@@ -131,12 +131,12 @@
   "id": "fu-upper",
   "topicId": "sql-funktionen",
   "chapter": "SQL",
-  "question": "Was liefert UPPER('Köln')?",
+  "question": "Was liefert UPPER('Hamburg')?",
   "options": [
    "K",
-   "KÖLN",
-   "Köln",
-   "köln"
+   "HAMBURG",
+   "Hamburg",
+   "hamburg"
   ],
   "correct": [
    1

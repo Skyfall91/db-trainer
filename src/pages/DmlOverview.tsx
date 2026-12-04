@@ -16,7 +16,7 @@ export function DmlOverview() {
   const tiles = [
     {
       title: 'Daten ändern',
-      text: 'INSERT, UPDATE und DELETE auf Fall-Datenbanken (Marktplatz, Hochschule, Gastro, Projekte), geprüft am Ergebnis auf sichtbaren und verdeckten Daten.',
+      text: 'INSERT, UPDATE und DELETE auf Fall-Datenbanken (Marktplatz, Kursverwaltung, Gastro, Projekte), geprüft am Ergebnis auf sichtbaren und verdeckten Daten.',
       href: '#/sql',
       done: dml.filter((e) => isDone(`sql:${e.id}`)).length,
       total: dml.length,

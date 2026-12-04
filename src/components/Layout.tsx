@@ -5,7 +5,7 @@ import { getLang, LANGS, setLang, t, type Lang } from '../i18n';
 const tl = (de: string) => t(de);
 import { applyTheme, currentTheme, THEME_LABEL, themes } from '../theme';
 
-/** ?embed=1 blendet Kopf- und Fußzeile aus (für iFrames in ILIAS, Moodle, Webseiten). */
+/** ?embed=1 blendet Kopf- und Fußzeile für eingebettete Seiten aus. */
 const embedded = (() => {
   try {
     return new URLSearchParams(location.search).get('embed') === '1';

@@ -32,7 +32,7 @@ function Help() {
         <h2 className="font-bold">Neue Inhalte für alle Studierenden bereitstellen</h2>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm">
           <li>Im Reiter „Aufgaben und Übungsblätter“ Inhalte anlegen, „Entwurf prüfen“, dann <code className={code}>aufgaben.json</code> herunterladen.</li>
-          <li>Die Datei neben <code className={code}>index.html</code> auf den Server legen (bzw. in ILU im Lernmodul ersetzen und neu hochladen).</li>
+          <li>Die Datei neben <code className={code}>index.html</code> auf den Server legen oder im Lernmodul deiner Plattform ersetzen und neu hochladen.</li>
           <li>Seite neu laden: Die Inhalte erscheinen sofort. Fehlerhafte Einträge werden übersprungen und im Reiter „Aufgaben“ gemeldet, der Rest funktioniert trotzdem.</li>
         </ol>
         <p className="mt-2 text-sm text-muted">Das Praktikum bietet Übungsblätter auch als Datei zum Laden an: Studierende können eine <code className={code}>.json</code>- oder <code className={code}>.sql</code>-Datei direkt unter „Praktikum“ öffnen, ohne dass du das Paket ändern musst.</p>
@@ -47,7 +47,7 @@ function Help() {
           <li>Studierende werden einmalig gefragt, ob sie anonym teilen möchten. Ohne Zustimmung wird nichts gesendet.</li>
           <li>Hier im Reiter „Auswertung“ das Token eingeben und „Vom Server laden“ klicken.</li>
         </ol>
-        <p className="mt-3 text-sm"><strong>Datenschutz:</strong> Gespeichert werden Aufgaben-ID, Thema, richtig/falsch, Sekunden, Versuche, Tipp-Nutzung, bei Wissensfragen die gewählte Antwortnummer, bei Probeklausuren die Punkte je Kapitel, dazu eine zufällige Gerätekennung zum Zählen. Keine Namen, kein Login, keine eingegebenen Texte oder SQL-Anweisungen, keine IP-Adressen. Die Gerätekennung ist keiner Person zugeordnet, gilt aber rechtlich als pseudonym. Bitte vor dem Einsatz mit dem Datenschutz der Hochschule abstimmen und in der Datenschutzerklärung nennen.</p>
+        <p className="mt-3 text-sm"><strong>Datenschutz:</strong> Gespeichert werden Aufgaben-ID, Thema, richtig/falsch, Sekunden, Versuche, Tipp-Nutzung, bei Wissensfragen die gewählte Antwortnummer, bei Probeklausuren die Punkte je Kapitel, dazu eine zufällige Gerätekennung zum Zählen. Keine Namen, kein Login, keine eingegebenen Texte oder SQL-Anweisungen, keine IP-Adressen. Die Gerätekennung ist keiner Person zugeordnet, gilt aber rechtlich als pseudonym. Bitte vor dem Einsatz mit der zuständigen Datenschutzstelle abstimmen und in der Datenschutzerklärung nennen.</p>
         <p className="mt-2 text-sm text-muted">Für die Forschung: „Auswertung als CSV“ exportiert aggregierte Werte je Aufgabe. Die Rohdatei <code className={code}>events.jsonl</code> kann hier ebenfalls geladen werden.</p>
       </section>
     </div>

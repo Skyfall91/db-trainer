@@ -1,6 +1,6 @@
 # Barrierefreiheit
 
-Ziel: **WCAG 2.1 Stufe AA** (entspricht den Anforderungen der BITV 2.0 für Hochschulen).
+Ziel: **WCAG 2.1 Stufe AA** (orientiert an den Anforderungen der BITV 2.0 für öffentliche Stellen).
 Stand der Selbstprüfung: November 2026. Das ist eine Selbstbewertung, kein Gutachten und keine
 offizielle Konformitätserklärung.
 
@@ -8,7 +8,7 @@ offizielle Konformitätserklärung.
 
 **Automatisch (axe-core 4, Regeln WCAG 2.0/2.1 A und AA):** alle Seiten (Start, Fortschritt, Modellierung,
 Relationenmodell, Normalisierung, DDL, SQL, Praktikum, Textaufgaben, Fragen lernen, Probeklausur,
-Dozentenmodus mit allen Reitern, Aufgaben-Editor), in den Farbvarianten „TH Köln“ und „dunkel“, zusätzlich
+Dozentenmodus mit allen Reitern, Aufgaben-Editor), in den Farbvarianten „hell“ und „dunkel“, zusätzlich
 in Zuständen mit Rückmeldungen, geöffneten Dialogen, geöffneten Formularen, laufender und ausgewerteter
 Klausur. Ergebnis zuletzt: **keine Verstöße**. Dabei gefundene und behobene Mängel:
 
@@ -33,9 +33,8 @@ Automatische Werkzeuge erkennen nur einen Teil der Probleme. Offen sind:
 - ER- und Schema-Diagramme sind als Bild mit Textbeschreibung und ergänzender Textliste (Fremdschlüssel
   als Sätze) umgesetzt; ob das für blinde Nutzende ausreicht, sollte ein Test mit Betroffenen klären
 
-Vor dem offiziellen Einsatz an der Hochschule empfiehlt sich ein Test mit Screenreader durch die
-Digital-Barrierefreiheits-Stelle der TH und eine Barrierefreiheitserklärung (BITV, Pflicht für öffentliche
-Stellen).
+Vor einem offiziellen Einsatz empfiehlt sich ein Test mit Screenreader durch eine unabhängige Prüfstelle
+und eine Barrierefreiheitserklärung (BITV, Pflicht für öffentliche Stellen).
 
 ## Erneut prüfen
 

@@ -54,8 +54,10 @@ export type Answer =
   | string; // ddl/sql
 
 export interface ExamConfig {
-  /** 'mct': Auswahlfragen wie im ILIAS-Test (eine Frage pro Minute), eine Frage pro Seite */
+  /** 'mct': Auswahlfragen (eine Frage pro Minute), eine Frage pro Seite */
   format?: 'mct';
+  /** MCT: Fragen nach Kapiteln oder kapiteluebergreifend mischen */
+  mctOrder?: 'chapter' | 'mixed';
   /** MCT: zuletzt benutzte Vorlagen (aelteste zuerst), damit Fragen nicht staendig wiederkommen */
   avoid?: string[];
   chapters: Chapter[];
@@ -106,11 +108,22 @@ function fresh<T>(list: T[], n: number, r: () => number, key: (t: T) => string, 
     .slice(0, Math.max(0, Math.min(n, list.length)));
 }
 
+/** Mischt Antwortpositionen und passt die Indizes der richtigen Antworten an. */
+function shuffleMcAnswers(q: McQuestion, r: () => number): McQuestion {
+  const order = pick(q.options.map((_, i) => i), q.options.length, r);
+  const newIndex = new Map(order.map((oldIndex, i) => [oldIndex, i]));
+  return {
+    ...q,
+    options: order.map((i) => q.options[i]),
+    correct: q.correct.map((i) => newIndex.get(i)!).sort((a, b) => a - b),
+  };
+}
+
 /* ---------------- Zusammenstellung ---------------- */
 
 export function buildExam(cfg: ExamConfig): ExamItem[] {
   const r = rng(cfg.seed);
-  if (cfg.format === 'mct') return buildMct(r, cfg.avoid, cfg.minutes > 0 ? cfg.minutes : 30);
+  if (cfg.format === 'mct') return buildMct(r, cfg.avoid, cfg.minutes > 0 ? cfg.minutes : 30, cfg.mctOrder);
   const f = (cfg.minutes || 60) / 60; // 0 = ohne Zeitlimit, Umfang wie bei 60 Minuten
   const n = (base: number) => Math.max(1, Math.round(base * f));
   const has = (c: Chapter) => cfg.chapters.includes(c);
@@ -157,9 +170,10 @@ export function buildExam(cfg: ExamConfig): ExamItem[] {
     if (l.length) chosen.push(l.shift()!);
   }
   const mcItems: ExamItem[] = [];
-  for (const q of chosen) mcItems.push({ kind: 'mc', id: `mc:${q.id}`, chapter: q.chapter, points: q.multi ? 2 : 1, q });
+  for (const q of chosen) mcItems.push({ kind: 'mc', id: `mc:${q.id}`, chapter: q.chapter, points: q.multi ? 2 : 1, q: shuffleMcAnswers(q, r) });
 
-  return [...mcItems, ...items];
+  // Die Zufallsauswahl oben behält alle Themenanteile bei; hier ändert sich nur die Reihenfolge.
+  return pick([...mcItems, ...items], mcItems.length + items.length, r);
 }
 
 /* ---------------- Zufallsmodus: alle Aufgaben, alle Schwierigkeitsgrade ---------------- */

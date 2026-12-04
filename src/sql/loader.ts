@@ -1,7 +1,7 @@
 import type { SqlJsStatic } from 'sql.js';
 
 // SQLite als WebAssembly, eingebettet in eine JS-Datei (keine separate .wasm-Datei).
-// Grund: Lernplattformen wie ILIAS filtern beim ZIP-Upload oft unbekannte Dateitypen
+// Grund: LMS-Importe filtern beim ZIP-Upload oft unbekannte Dateitypen
 // wie .wasm heraus. Geladen wird erst, wenn eine SQL-Seite es braucht (eigener Chunk).
 let promise: Promise<SqlJsStatic> | null = null;
 

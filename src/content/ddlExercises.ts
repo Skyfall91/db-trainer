@@ -1,7 +1,7 @@
 import type { Check, DdlExercise } from './ddlTypes';
 
-const SRC = 'Nach Skript 06 SQL-DDL und Übung 05 (Schaible/Bertelsmeier, TH Köln)';
-const SRC_TIERHEIM = 'Übung 6 (DDL), Aufgabe 1: Tierheim, Skript 06 SQL-DDL (Schaible/Schewe/Stratmann, TH Köln)';
+const SRC = 'Nach Skript 06 SQL-DDL und Übung 05 (Schaible/Bertelsmeier)';
+const SRC_TIERHEIM = 'Übung 6 (DDL), Aufgabe 1: Tierheim, Skript 06 SQL-DDL (Schaible/Schewe/Stratmann)';
 
 const KURS_STUDENT_ANMELDEN_PLAIN = `
 CREATE TABLE Kurs (

@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 // base './' => die gebaute App laeuft in jedem Unterverzeichnis
-// (GitHub Pages, TH-Server, ILIAS-Lernmodul-ZIP, iFrame).
+// (GitHub Pages, Webserver, LMS-Paket, iFrame).
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],

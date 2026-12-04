@@ -28,7 +28,7 @@ export interface Scenario {
 export const scenarios: Scenario[] = [
   {
     id: 'hochschule',
-    name: 'Hochschule',
+    name: 'Kursverwaltung',
     description: 'Fachbereiche, Professorinnen und Professoren, Studierende, Kurse und Anmeldungen mit Noten.',
     origin: 'Übung 05 (Kurs, Student, Anmelden), Skript 04/05 (Prof, Fachbereich)',
     schema: HOCHSCHULE_SCHEMA,

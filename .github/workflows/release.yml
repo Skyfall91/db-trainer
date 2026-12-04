@@ -26,8 +26,8 @@ jobs:
             --title "DB-Trainer $GITHUB_REF_NAME" \
             --notes "Fertige Pakete zum Selbsthosten. Anleitung: BRANDING.md im Repository.
 
-          - db-trainer-html.zip: für jeden Webserver und als ILIAS-HTML-Lernmodul
-          - db-trainer-scorm12.zip: SCORM 1.2 für ILIAS/Moodle (Fortschritt am Login, Ergebnis der Probeklausur)
+          - db-trainer-html.zip: für Webserver oder als HTML-Lernmodul in einem LMS
+          - db-trainer-scorm12.zip: SCORM 1.2 für LMS (Fortschritt am Login, Ergebnis der Probeklausur)
           - collector.mjs: optionaler Sammelserver für die anonyme Lernstatistik (Node.js, keine Abhängigkeiten)
 
           Branding und Aufgaben: Dozentenmodus (#/dozent) öffnen, config.json bzw. aufgaben.json erzeugen und neben index.html legen."

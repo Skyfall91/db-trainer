@@ -5,7 +5,7 @@ import { moreGastro, moreHochschule, moreProjekte } from './scenarios/moreExerci
 import { projekteExercises } from './scenarios/projekteExercises';
 import type { SqlExercise } from './sqlTypes';
 
-const SRC = 'Fall-Datenbank Hochschule, Syntax nach den SQL-Syntaxdiagrammen (TH Köln)';
+const SRC = 'Fall-Datenbank Kursverwaltung, Syntax nach den SQL-Syntaxdiagrammen';
 
 export const dqlExercises: SqlExercise[] = [
   {

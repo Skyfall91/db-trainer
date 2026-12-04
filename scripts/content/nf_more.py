@@ -4,7 +4,7 @@ Aufruf: python3 scripts/content/nf_more.py   (im Ordner trainer)
 Die Daten werden vor dem Schreiben geprueft (FDs gelten in den Daten, jedes Nichtschluesselattribut hat genau eine FD)."""
 import json, re, sys
 
-SRC = 'Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)'
+SRC = 'Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)'
 H1 = 'Beginne mit der 1. Normalform: Sind alle Werte atomar?'
 HM = 'Gehe die Normalformen der Reihe nach durch: erst atomare Werte, dann Abhängigkeiten vom Schlüssel.'
 H2 = 'Partielle Abhängigkeiten werden mit dem Teilschlüssel, von dem sie abhängen, in eine eigene Relation ausgelagert. Die ursprüngliche Relation behält nur noch Attribute, die vom ganzen Schlüssel abhängen.'
@@ -45,14 +45,14 @@ ex(id='kunden-telefon', area='1', title='Kunden und Telefonnummern',
    scenario='Zu Kundinnen und Kunden werden Name, Ort und Telefonnummern gespeichert.',
    glossary={'KdNr': 'Kundennummer', 'Ort': 'Wohnort'},
    cols=['KdNr', 'Name', 'Ort', 'Telefon'], pk=['KdNr'],
-   rows=[['1', 'Berg', 'Köln', '0221 4711, 0171 9988'], ['2', 'Roth', 'Bonn', '0228 1234'], ['3', 'Voss', 'Köln', '0221 8080, 02261 55']],
+   rows=[['1', 'Berg', 'Hamburg', '0221 4711, 0171 9988'], ['2', 'Roth', 'Leipzig', '0228 1234'], ['3', 'Voss', 'Hamburg', '0221 8080, 02261 55']],
    issues=[('Telefon', 'mehrwertig', ', ')],
    fds=[fd('KdNr', 'Name,Ort', 'partiell')])
 ex(id='adressbuch', area='1', title='Adressbuch',
    scenario='Ein Adressbuch speichert zu jedem Kontakt Name und Anschrift.',
    glossary={'KtNr': 'Kontaktnummer', 'Anschrift': 'Straße und Ort'},
    cols=['KtNr', 'Name', 'Anschrift'], pk=['KtNr'],
-   rows=[['1', 'Anna Berg', 'Hauptstr. 5, Gummersbach'], ['2', 'Ben Roth', 'Ring 7, Köln'], ['3', 'Clara Voss', 'Bahnhofstr. 2, Bonn']],
+   rows=[['1', 'Anna Berg', 'Hauptstr. 5, Siegen'], ['2', 'Ben Roth', 'Ring 7, Hamburg'], ['3', 'Clara Voss', 'Bahnhofstr. 2, Leipzig']],
    issues=[('Name', 'strukturiert', ['Vorname', 'Nachname'], r'^(\S+) (.+)$'), ('Anschrift', 'strukturiert', ['Straße', 'Ort'], r'^(.*), (.*)$')],
    fds=[fd('KtNr', 'Vorname,Nachname,Straße,Ort', 'voll')])
 ex(id='band-trap', area='1', title='Bands im Archiv',
@@ -69,12 +69,12 @@ ex(id='buch-autoren', area='1', title='Bücher und Autoren',
    rows=[['978-1', 'Datenbanken', 'Meier; Schulz', 'Pearson', '29,90 €'], ['978-2', 'Netzwerke', 'Kaya', 'Springer', '34,00 €'], ['978-3', 'Statistik', 'Lang; Voss; Roth', 'Pearson', '24,50 $']],
    issues=[('Autoren', 'mehrwertig', '; '), ('Preis', 'strukturiert', ['Preis', 'Währung'], r'^(.*) (€|\$)$')],
    fds=[fd('ISBN', 'Titel,Verlag,Preis,Währung', 'partiell')])
-ex(id='raum-trap', area='1', title='Räume der Hochschule',
+ex(id='raum-trap', area='1', title='Räume der Kursverwaltung',
    scenario='Die Raumverwaltung speichert Räume mit Bezeichnung, Standort und Plätzen.',
    glossary={'RaumNr': 'Raumnummer', 'Plaetze': 'Anzahl Sitzplätze'},
    cols=['RaumNr', 'Bezeichnung', 'Gebaeude', 'Plaetze'], pk=['RaumNr'],
-   rows=[['R1', 'A 1.04', 'Campus Gummersbach', '48'], ['R2', 'B 2.11', 'Campus Gummersbach', '120'], ['R3', 'Hörsaal 3', 'Campus Deutz', '300'], ['R4', 'Labor C 0.02', 'Campus Gummersbach', '24']],
-   issues=[], ok_note='Achtung, Falle: „A 1.04“ oder „Campus Gummersbach“ sehen zusammengesetzt aus, sind aber je ein einzelner, nicht weiter sinnvoll teilbarer Wert. Atomar heißt nicht „ein Wort“.',
+   rows=[['R1', 'A 1.04', 'Standort Nord', '48'], ['R2', 'B 2.11', 'Standort Nord', '120'], ['R3', 'Hörsaal 3', 'Standort Süd', '300'], ['R4', 'Labor C 0.02', 'Standort Nord', '24']],
+   issues=[], ok_note='Achtung, Falle: „A 1.04“ oder „Standort Nord“ sehen zusammengesetzt aus, sind aber je ein einzelner, nicht weiter sinnvoll teilbarer Wert. Atomar heißt nicht „ein Wort“.',
    fds=[fd('RaumNr', 'Bezeichnung,Gebaeude,Plaetze', 'voll')])
 ex(id='rezept-zutaten', area='1', title='Rezeptsammlung',
    scenario='Eine Rezeptsammlung speichert Rezepte mit Zutaten und Zubereitungsdauer.',
@@ -162,7 +162,7 @@ ex(id='kunde-plz', area='3', title='Kunden und Orte',
    scenario='Kundinnen und Kunden werden mit Postleitzahl und Ort gespeichert.',
    glossary={'KdNr': 'Kundennummer', 'PLZ': 'Postleitzahl'},
    cols=['KdNr', 'Name', 'PLZ', 'Ort'], pk=['KdNr'],
-   rows=[['1', 'Berg', '51643', 'Gummersbach'], ['2', 'Roth', '50667', 'Köln'], ['3', 'Voss', '51643', 'Gummersbach'], ['4', 'Kaya', '53111', 'Bonn'], ['5', 'Lang', '50667', 'Köln']],
+   rows=[['1', 'Berg', '51643', 'Siegen'], ['2', 'Roth', '50667', 'Hamburg'], ['3', 'Voss', '51643', 'Siegen'], ['4', 'Kaya', '53111', 'Leipzig'], ['5', 'Lang', '50667', 'Hamburg']],
    fds=[fd('KdNr', 'Name,PLZ', 'voll'), fd('PLZ', 'Ort', 'transitiv')],
    stages=[('Schritt 4: Tabellen der 3NF bilden', H3, ['Kunde(KdNr*, Name, PLZ>Postleitzahl)', 'Postleitzahl(PLZ*, Ort)'])],
    note='Der Ort ist durch die Postleitzahl bestimmt und hängt damit nur indirekt von KdNr ab. Mit PLZ als Schlüssel wird er ausgelagert.')
@@ -194,10 +194,10 @@ ex(id='bestellung-trap', area='3', title='Bestellungen mit Lieferadresse',
    scenario='Kundinnen und Kunden bestellen und geben eine Lieferadresse an.',
    glossary={'BNr': 'Bestellnummer', 'KdNr': 'Kundennummer'},
    cols=['BNr', 'Datum', 'KdNr', 'Lieferadresse'], pk=['BNr'],
-   rows=[['B1', '03.11.', 'K1', 'Hauptstr. 5, Köln'], ['B2', '04.11.', 'K1', 'Büro, Bonn'], ['B3', '04.11.', 'K2', 'Ring 7, Köln'], ['B4', '05.11.', 'K1', 'Hauptstr. 5, Köln']],
+   rows=[['B1', '03.11.', 'K1', 'Hauptstr. 5, Hamburg'], ['B2', '04.11.', 'K1', 'Büro, Leipzig'], ['B3', '04.11.', 'K2', 'Ring 7, Hamburg'], ['B4', '05.11.', 'K1', 'Hauptstr. 5, Hamburg']],
    fds=[fd('BNr', 'Datum,KdNr,Lieferadresse', 'voll')],
    stages=[('Schritt 4: Tabellen der 3NF bilden', H3, ['Bestellung(BNr*, Datum, KdNr, Lieferadresse)'])],
-   note='Achtung, Falle: Die Lieferadresse sieht kundenabhängig aus. Kunde K1 hat aber je Bestellung eine andere (Köln und Bonn), also hängt sie von der Bestellung ab und nicht von KdNr. Es gibt keine transitive Abhängigkeit, die Relation ist bereits in 3NF.')
+   note='Achtung, Falle: Die Lieferadresse sieht kundenabhängig aus. Kunde K1 hat aber je Bestellung eine andere (Hamburg und Leipzig), also hängt sie von der Bestellung ab und nicht von KdNr. Es gibt keine transitive Abhängigkeit, die Relation ist bereits in 3NF.')
 ex(id='rechnung-zwei-ketten', area='3', title='Rechnungen mit Kunde und Zahlungsart',
    scenario='Rechnungen gehören zu Kunden und werden auf eine bestimmte Art bezahlt.',
    glossary={'ReNr': 'Rechnungsnummer', 'KdNr': 'Kundennummer', 'ZahlNr': 'Nummer der Zahlungsart'},
@@ -266,11 +266,11 @@ ex(id='kunde-trap-3nf', area='M', title='Kunden mit Wohnort',
    hint=HM,
    glossary={'KdNr': 'Kundennummer', 'Ort': 'Wohnort'},
    cols=['KdNr', 'Name', 'Ort'], pk=['KdNr'],
-   rows=[['1', 'Anna Berg', 'Köln'], ['2', 'Ben Roth', 'Bonn'], ['3', 'Clara Voss', 'Köln'], ['4', 'Dilan Kaya', 'Gummersbach']],
+   rows=[['1', 'Anna Berg', 'Hamburg'], ['2', 'Ben Roth', 'Leipzig'], ['3', 'Clara Voss', 'Hamburg'], ['4', 'Dilan Kaya', 'Siegen']],
    issues=[('Name', 'strukturiert', ['Vorname', 'Nachname'], r'^(\S+) (.+)$')],
    fds=[fd('KdNr', 'Vorname,Nachname,Ort', 'voll')],
    stages=[('Schritt 4: Tabellen der 3NF bilden', H3, ['Kunde(KdNr*, Vorname, Nachname, Ort)'])],
-   note='Achtung, Falle: Nach dem Aufteilen des Namens ist die Relation bereits in 3NF. Dass sich der Ort wiederholt (Köln), ist keine Abhängigkeit von einem Nichtschlüsselattribut. Es gibt nichts weiter auszulagern.')
+   note='Achtung, Falle: Nach dem Aufteilen des Namens ist die Relation bereits in 3NF. Dass sich der Ort wiederholt (Hamburg), ist keine Abhängigkeit von einem Nichtschlüsselattribut. Es gibt nichts weiter auszulagern.')
 ex(id='rechnung-position', area='M', title='Rechnungspositionen',
    scenario='Rechnungen enthalten Positionen mit Artikeln und Mengen.',
    hint=HM,

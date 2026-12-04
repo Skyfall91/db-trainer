@@ -40,7 +40,7 @@ export const provokeTasks: ProvokeTask[] = [
     task: 'Lege einen Kunden mit der ID 99 an. Es gibt keine Nutzerin mit dieser ID.',
     expect: { error: 'ORA-02291' },
     hints: ['Der Fremdschlüssel Kunde.ID verweist auf Nutzerin.ID.'],
-    solution: "INSERT INTO Kunde VALUES (99, 'Köln,Ring 1');",
+    solution: "INSERT INTO Kunde VALUES (99, 'Hamburg,Ring 1');",
   },
   {
     id: 'provoke-fk-delete',

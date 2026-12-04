@@ -6,7 +6,7 @@ describe('config.json (Branding ohne Build)', () => {
   it('uebernimmt gueltige Werte', () => {
     const { config, warnings } = mergeConfig(defaults, {
       appName: 'SQL-Labor',
-      theme: 'th-koeln',
+      theme: 'neutral',
       header: 'hell',
       colors: { brand: '#003366' },
       readySureShare: 0.9,

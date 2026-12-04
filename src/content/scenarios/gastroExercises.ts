@@ -1,6 +1,6 @@
 import type { SqlExercise } from '../sqlTypes';
 
-const SRC = 'Szenario Gastro nach dem Beispiel aus Skript 01/02, Syntax nach den SQL-Syntaxdiagrammen (TH Köln)';
+const SRC = 'Szenario Gastro nach dem Beispiel aus Skript 01/02, Syntax nach den SQL-Syntaxdiagrammen';
 const S = { scenario: 'gastro', source: SRC } as const;
 
 export const gastroExercises: SqlExercise[] = [
@@ -24,11 +24,11 @@ export const gastroExercises: SqlExercise[] = [
     kind: 'dql',
     level: 1,
     ordered: true,
-    title: 'Bars in Köln nach Alter',
+    title: 'Bars in Hamburg nach Alter',
     topic: 'WHERE, ORDER BY mit Datum',
-    task: 'Gib Name und Eröffnungsdatum aller Bars in Köln aus. Die älteste Bar steht oben.',
+    task: 'Gib Name und Eröffnungsdatum aller Bars in Hamburg aus. Die älteste Bar steht oben.',
     hints: ['Datumswerte lassen sich direkt sortieren.', 'ORDER BY Eroeffnung sortiert aufsteigend, also älteste zuerst.'],
-    solution: "SELECT Name, Eroeffnung\nFROM Bar\nWHERE Ort = 'Köln'\nORDER BY Eroeffnung;",
+    solution: "SELECT Name, Eroeffnung\nFROM Bar\nWHERE Ort = 'Hamburg'\nORDER BY Eroeffnung;",
   },
   {
     ...S,

@@ -26,19 +26,19 @@ export const moreNfExercises: NfExercise[] = [
     [
      "1",
      "Berg",
-     "Köln",
+     "Hamburg",
      "0221 4711, 0171 9988"
     ],
     [
      "2",
      "Roth",
-     "Bonn",
+     "Leipzig",
      "0228 1234"
     ],
     [
      "3",
      "Voss",
-     "Köln",
+     "Hamburg",
      "0221 8080, 02261 55"
     ]
    ]
@@ -68,31 +68,31 @@ export const moreNfExercises: NfExercise[] = [
      [
       "1",
       "Berg",
-      "Köln",
+      "Hamburg",
       "0221 4711"
      ],
      [
       "1",
       "Berg",
-      "Köln",
+      "Hamburg",
       "0171 9988"
      ],
      [
       "2",
       "Roth",
-      "Bonn",
+      "Leipzig",
       "0228 1234"
      ],
      [
       "3",
       "Voss",
-      "Köln",
+      "Hamburg",
       "0221 8080"
      ],
      [
       "3",
       "Voss",
-      "Köln",
+      "Hamburg",
       "02261 55"
      ]
     ]
@@ -118,7 +118,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "1NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "adressbuch",
@@ -142,17 +142,17 @@ export const moreNfExercises: NfExercise[] = [
     [
      "1",
      "Anna Berg",
-     "Hauptstr. 5, Gummersbach"
+     "Hauptstr. 5, Siegen"
     ],
     [
      "2",
      "Ben Roth",
-     "Ring 7, Köln"
+     "Ring 7, Hamburg"
     ],
     [
      "3",
      "Clara Voss",
-     "Bahnhofstr. 2, Bonn"
+     "Bahnhofstr. 2, Leipzig"
     ]
    ]
   },
@@ -188,21 +188,21 @@ export const moreNfExercises: NfExercise[] = [
       "Anna",
       "Berg",
       "Hauptstr. 5",
-      "Gummersbach"
+      "Siegen"
      ],
      [
       "2",
       "Ben",
       "Roth",
       "Ring 7",
-      "Köln"
+      "Hamburg"
      ],
      [
       "3",
       "Clara",
       "Voss",
       "Bahnhofstr. 2",
-      "Bonn"
+      "Leipzig"
      ]
     ]
    }
@@ -229,7 +229,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "1NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "band-trap",
@@ -303,7 +303,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "1NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "buch-autoren",
@@ -451,12 +451,12 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "1NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "raum-trap",
   "topicId": "05-1nf",
-  "title": "Räume der Hochschule",
+  "title": "Räume der Kursverwaltung",
   "scenario": "Die Raumverwaltung speichert Räume mit Bezeichnung, Standort und Plätzen.",
   "glossary": {
    "RaumNr": "Raumnummer",
@@ -476,25 +476,25 @@ export const moreNfExercises: NfExercise[] = [
     [
      "R1",
      "A 1.04",
-     "Campus Gummersbach",
+     "Standort Nord",
      "48"
     ],
     [
      "R2",
      "B 2.11",
-     "Campus Gummersbach",
+     "Standort Nord",
      "120"
     ],
     [
      "R3",
      "Hörsaal 3",
-     "Campus Deutz",
+     "Standort Süd",
      "300"
     ],
     [
      "R4",
      "Labor C 0.02",
-     "Campus Gummersbach",
+     "Standort Nord",
      "24"
     ]
    ]
@@ -502,7 +502,7 @@ export const moreNfExercises: NfExercise[] = [
   "oneNF": {
    "ok": true,
    "issues": [],
-   "fixNote": "Achtung, Falle: „A 1.04“ oder „Campus Gummersbach“ sehen zusammengesetzt aus, sind aber je ein einzelner, nicht weiter sinnvoll teilbarer Wert. Atomar heißt nicht „ein Wort“."
+   "fixNote": "Achtung, Falle: „A 1.04“ oder „Standort Nord“ sehen zusammengesetzt aus, sind aber je ein einzelner, nicht weiter sinnvoll teilbarer Wert. Atomar heißt nicht „ein Wort“."
   },
   "fds": [
    {
@@ -525,7 +525,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "1NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "rezept-zutaten",
@@ -668,7 +668,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "1NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "kurs-termine",
@@ -791,7 +791,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "1NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "lieferung-teile",
@@ -952,7 +952,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "2NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "pruefung-ergebnis",
@@ -1123,7 +1123,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "2NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "auftragsposition",
@@ -1304,7 +1304,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "2NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "zimmerbelegung",
@@ -1443,7 +1443,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "2NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "schulung-trap",
@@ -1556,7 +1556,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "2NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "produkt-trap",
@@ -1656,7 +1656,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "2NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "projekt-stunden",
@@ -1826,7 +1826,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "2NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "mitarbeiter-abteilung",
@@ -1964,7 +1964,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "3NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "kunde-plz",
@@ -1990,31 +1990,31 @@ export const moreNfExercises: NfExercise[] = [
      "1",
      "Berg",
      "51643",
-     "Gummersbach"
+     "Siegen"
     ],
     [
      "2",
      "Roth",
      "50667",
-     "Köln"
+     "Hamburg"
     ],
     [
      "3",
      "Voss",
      "51643",
-     "Gummersbach"
+     "Siegen"
     ],
     [
      "4",
      "Kaya",
      "53111",
-     "Bonn"
+     "Leipzig"
     ],
     [
      "5",
      "Lang",
      "50667",
-     "Köln"
+     "Hamburg"
     ]
    ]
   },
@@ -2090,7 +2090,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "3NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "buch-verlag",
@@ -2227,7 +2227,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "3NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "student-studiengang",
@@ -2364,7 +2364,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "3NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "fahrzeug-modell",
@@ -2500,7 +2500,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "3NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "bestellung-trap",
@@ -2526,25 +2526,25 @@ export const moreNfExercises: NfExercise[] = [
      "B1",
      "03.11.",
      "K1",
-     "Hauptstr. 5, Köln"
+     "Hauptstr. 5, Hamburg"
     ],
     [
      "B2",
      "04.11.",
      "K1",
-     "Büro, Bonn"
+     "Büro, Leipzig"
     ],
     [
      "B3",
      "04.11.",
      "K2",
-     "Ring 7, Köln"
+     "Ring 7, Hamburg"
     ],
     [
      "B4",
      "05.11.",
      "K1",
-     "Hauptstr. 5, Köln"
+     "Hauptstr. 5, Hamburg"
     ]
    ]
   },
@@ -2596,11 +2596,11 @@ export const moreNfExercises: NfExercise[] = [
   "target": [
    "Bestellung (BNr, Datum, KdNr, Lieferadresse)"
   ],
-  "targetNote": "Achtung, Falle: Die Lieferadresse sieht kundenabhängig aus. Kunde K1 hat aber je Bestellung eine andere (Köln und Bonn), also hängt sie von der Bestellung ab und nicht von KdNr. Es gibt keine transitive Abhängigkeit, die Relation ist bereits in 3NF.",
+  "targetNote": "Achtung, Falle: Die Lieferadresse sieht kundenabhängig aus. Kunde K1 hat aber je Bestellung eine andere (Hamburg und Leipzig), also hängt sie von der Bestellung ab und nicht von KdNr. Es gibt keine transitive Abhängigkeit, die Relation ist bereits in 3NF.",
   "tags": [
    "3NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "rechnung-zwei-ketten",
@@ -2767,7 +2767,7 @@ export const moreNfExercises: NfExercise[] = [
   "tags": [
    "3NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "bibliothek-ausleihe",
@@ -3105,7 +3105,7 @@ export const moreNfExercises: NfExercise[] = [
    "2NF",
    "3NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "personal-skills",
@@ -3365,7 +3365,7 @@ export const moreNfExercises: NfExercise[] = [
    "2NF",
    "3NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "lieferung-preis",
@@ -3609,7 +3609,7 @@ export const moreNfExercises: NfExercise[] = [
    "2NF",
    "3NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "mitarbeiter-name-abt",
@@ -3786,7 +3786,7 @@ export const moreNfExercises: NfExercise[] = [
    "2NF",
    "3NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "kino-vorstellung",
@@ -4039,7 +4039,7 @@ export const moreNfExercises: NfExercise[] = [
    "2NF",
    "3NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "kunde-trap-3nf",
@@ -4064,22 +4064,22 @@ export const moreNfExercises: NfExercise[] = [
     [
      "1",
      "Anna Berg",
-     "Köln"
+     "Hamburg"
     ],
     [
      "2",
      "Ben Roth",
-     "Bonn"
+     "Leipzig"
     ],
     [
      "3",
      "Clara Voss",
-     "Köln"
+     "Hamburg"
     ],
     [
      "4",
      "Dilan Kaya",
-     "Gummersbach"
+     "Siegen"
     ]
    ]
   },
@@ -4108,25 +4108,25 @@ export const moreNfExercises: NfExercise[] = [
       "1",
       "Anna",
       "Berg",
-      "Köln"
+      "Hamburg"
      ],
      [
       "2",
       "Ben",
       "Roth",
-      "Bonn"
+      "Leipzig"
      ],
      [
       "3",
       "Clara",
       "Voss",
-      "Köln"
+      "Hamburg"
      ],
      [
       "4",
       "Dilan",
       "Kaya",
-      "Gummersbach"
+      "Siegen"
      ]
     ]
    }
@@ -4175,13 +4175,13 @@ export const moreNfExercises: NfExercise[] = [
   "target": [
    "Kunde (KdNr, Vorname, Nachname, Ort)"
   ],
-  "targetNote": "Achtung, Falle: Nach dem Aufteilen des Namens ist die Relation bereits in 3NF. Dass sich der Ort wiederholt (Köln), ist keine Abhängigkeit von einem Nichtschlüsselattribut. Es gibt nichts weiter auszulagern.",
+  "targetNote": "Achtung, Falle: Nach dem Aufteilen des Namens ist die Relation bereits in 3NF. Dass sich der Ort wiederholt (Hamburg), ist keine Abhängigkeit von einem Nichtschlüsselattribut. Es gibt nichts weiter auszulagern.",
   "tags": [
    "1NF",
    "2NF",
    "3NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  },
  {
   "id": "rechnung-position",
@@ -4511,6 +4511,6 @@ export const moreNfExercises: NfExercise[] = [
    "2NF",
    "3NF"
   ],
-  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier, TH Köln)"
+  "source": "Nach Skript 05 Normalisierung (Schaible/Bertelsmeier)"
  }
 ];

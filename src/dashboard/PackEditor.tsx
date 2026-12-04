@@ -148,7 +148,7 @@ export function PackEditor() {
         <h2 className="font-bold">Dein Entwurf</h2>
         <p className="mt-1 text-sm text-muted">
           Hier sammelst du neue Inhalte. Sie bleiben in diesem Browser gespeichert. Mit „Als aufgaben.json herunterladen“ entsteht die Datei, die du neben{' '}
-          <code>index.html</code> legst (oder in ILU ins Lernmodul). Danach sehen alle Studierenden die neuen Inhalte, ohne neuen Build.
+          <code>index.html</code> legst oder in eine Lernplattform importierst. Danach sehen alle Studierenden die neuen Inhalte, ohne neuen Build.
         </p>
         {countOf(draft) === 0 ? (
           <p className="mt-3 text-sm">Der Entwurf ist leer. Lege unten Inhalte an oder lade eine vorhandene <code>aufgaben.json</code>.</p>

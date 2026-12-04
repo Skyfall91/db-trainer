@@ -29,14 +29,14 @@ export const dmlErrorTasks: DmlErrorTask[] = [
   {
     id: 'fehler-a',
     title: 'Skript a)',
-    statements: [N(7, 'Nicolas Walter', 'walter2@gmail.com'), "INSERT INTO KUNDE VALUES (7 , 'Köln');", 'COMMIT;'],
+    statements: [N(7, 'Nicolas Walter', 'walter2@gmail.com'), "INSERT INTO KUNDE VALUES (7 , 'Hamburg');", 'COMMIT;'],
     errors: [],
     why: 'Erst entsteht die Nutzerin 7, danach darf die Kundin 7 auf sie verweisen. E-Mail und Name erfüllen alle Bedingungen. Es gibt keinen Fehler.',
   },
   {
     id: 'fehler-b',
     title: 'Skript b)',
-    statements: [N(7, 'Nicolas Walter', 'walter2@gmail.com'), "INSERT INTO KUNDE VALUES (7 , 'Köln');", "INSERT INTO KUNDE VALUES (9 , 'Köln');", 'COMMIT;'],
+    statements: [N(7, 'Nicolas Walter', 'walter2@gmail.com'), "INSERT INTO KUNDE VALUES (7 , 'Hamburg');", "INSERT INTO KUNDE VALUES (9 , 'Hamburg');", 'COMMIT;'],
     errors: [{ line: 3, causes: ['ORA-02291'], why: 'Es gibt keine Nutzerin mit der ID 9, auf die der Fremdschlüssel Kunde.ID verweisen könnte.' }],
     why: 'Die Zeilen 1 und 2 laufen durch und werden mit COMMIT bestätigt, nur Zeile 3 scheitert.',
   },
@@ -57,7 +57,7 @@ export const dmlErrorTasks: DmlErrorTask[] = [
   {
     id: 'fehler-e',
     title: 'Skript e)',
-    statements: [N(7, 'Nicolas Walter', 'walter2@gmail.com'), 'ROLLBACK;', "INSERT INTO KUNDE VALUES (7 , 'Köln');", 'COMMIT;'],
+    statements: [N(7, 'Nicolas Walter', 'walter2@gmail.com'), 'ROLLBACK;', "INSERT INTO KUNDE VALUES (7 , 'Hamburg');", 'COMMIT;'],
     errors: [{ line: 3, causes: ['ORA-02291'], why: 'Die Nutzerin 7 wurde durch das ROLLBACK wieder entfernt. Der Kunde 7 hat damit keine Elternzeile mehr.' }],
     why: 'Ein ROLLBACK macht alles seit dem letzten COMMIT rückgängig, auch die Elternzeile.',
   },
@@ -67,7 +67,7 @@ export const dmlErrorTasks: DmlErrorTask[] = [
     statements: [
       N(7, 'Nicolas Walter', 'walter2@gmail.com'),
       N(8, 'Emelie Walter', 'walter87@gmail.com'),
-      "INSERT INTO KUNDE VALUES (7, 'Köln');",
+      "INSERT INTO KUNDE VALUES (7, 'Hamburg');",
       "INSERT INTO HERSTELLER VALUES (8, 'DE57500095173932341799', 1);",
       "INSERT INTO ARTIKEL VALUES (5, 'Bett', 'Möbel', 8);",
       'INSERT INTO KAUFEN (ARTIKEL, KUNDE) VALUES (5, 7);',
@@ -87,7 +87,7 @@ export const dmlErrorTasks: DmlErrorTask[] = [
       "INSERT INTO Nutzerin (ID, Name, Email) VALUES (1, 'Bob', 'bob@gmail.com');",
       "INSERT INTO Nutzerin (ID, Name, Email) VALUES (2, 'Max', 'max@gmail.com');",
       "INSERT INTO Hersteller (ID, IBAN, Anzahl_verk_Artikel) VALUES (1, '9789876543210987654321', 30);",
-      "INSERT INTO Kunde (ID, Lieferadresse) VALUES (2, 'Köln');",
+      "INSERT INTO Kunde (ID, Lieferadresse) VALUES (2, 'Hamburg');",
       "INSERT INTO Artikel (Artikel_ID, Titel, Kategorie, Hersteller) VALUES (1, 'Staubsauger', 'Haushalt', 1);",
       'INSERT INTO kaufen (Artikel, Kunde, Preis) VALUES (1, 2, 0);',
       'COMMIT;',

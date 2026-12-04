@@ -13,7 +13,7 @@ function download(name: string, href: string) {
   a.click();
 }
 
-/** QR-Code zum Teilen des Trainers, z. B. fuer Folien oder das ILIAS-Forum. */
+/** QR-Code zum Teilen des Trainers, z. B. fuer Folien oder ein Kursforum. */
 export function SharePage() {
   const [url, setUrl] = useState(baseUrl);
   const [svg, setSvg] = useState('');
@@ -42,7 +42,7 @@ export function SharePage() {
       </a>
       <h1 className="mt-2 text-3xl font-bold">{t('QR-Code zum Teilen')}</h1>
       <p className="mt-2 max-w-2xl text-muted">
-        {t('Mit diesem Code öffnen Studierende den Trainer direkt am Handy. Zum Einbinden in Folien, Aushänge oder das ILIAS-Forum.')}
+        {t('Mit diesem Code öffnen Studierende den Trainer direkt am Handy. Zum Einbinden in Folien, Aushänge oder ein Kursforum.')}
       </p>
       <div className="mt-6 grid gap-6 md:grid-cols-[auto_minmax(0,1fr)]">
         <div className="rounded-card border border-line bg-white p-4 print:border-0">

@@ -9,7 +9,6 @@ const input = 'mt-1 block w-full rounded-lg border border-line bg-surface px-3 p
 /** Farben der mitgelieferten Designs fuer die Vorschau */
 const THEME_COLORS: Record<string, Required<BrandColors>> = {
   neutral: { brand: '#1d4e89', brandContrast: '#ffffff', accent: '#c2410c', bg: '#f4f5f7' },
-  'th-koeln': { brand: '#c60c0f', brandContrast: '#ffffff', accent: '#b62584', bg: '#f4f4f4' },
   dark: { brand: '#7fb1ee', brandContrast: '#0b1320', accent: '#f59e6b', bg: '#0e141c' },
 };
 
@@ -42,7 +41,7 @@ export function DesignEditor() {
   const [msg, setMsg] = useState('');
   const importRef = useRef<HTMLInputElement>(null);
   const set = <K extends keyof AppConfig>(k: K, v: AppConfig[K]) => setCfg((c) => ({ ...c, [k]: v }));
-  const base = THEME_COLORS[cfg.theme] ?? THEME_COLORS[cfg.theme === 'auto' ? 'neutral' : 'th-koeln'] ?? THEME_COLORS['th-koeln'];
+  const base = THEME_COLORS[cfg.theme] ?? THEME_COLORS.neutral;
   const colors = { ...base, ...cfg.colors };
   const ratio = contrast(colors.brand, colors.brandContrast);
   const light = cfg.header === 'hell';
