@@ -1,6 +1,8 @@
 {
   "_hinweis": "Branding ohne Programmierung: Werte ändern, Datei speichern, Seite neu laden. Alle Felder sind optional, nicht genannte Felder behalten ihren Standardwert. Felder mit _ am Anfang sind Kommentare. Anleitung: BRANDING.md. Im Dozentenmodus (#/dozent) lässt sich diese Datei per Klick erzeugen. Logo und Favicon sind Marken der TH Köln, siehe brand/README.md.",
-  "title": "DB-Trainer · TH Köln",
+  "appName": "DBS-Prüfungstrainer",
+  "tagline": "MCT, Schlüssel, 2NF/3NF, Datenmodellierung und SQL gezielt für die DBS-Prüfung üben",
+  "title": "DBS-Prüfungstrainer · TH Köln",
   "institution": "TH Köln",
   "logo": "logo.svg",
   "favicon": "brand/favicon.png",
@@ -12,5 +14,13 @@
     "brandContrast": "#ffffff",
     "accent": "#0f766e"
   },
+  "repo": "Skyfall91/db-trainer",
+  "branch": "main",
+  "footerLinks": [
+    { "label": "Feedback", "href": "#/feedback" },
+    { "label": "QR-Code", "href": "#/teilen" },
+    { "label": "Dozentenmodus", "href": "#/dozent" },
+    { "label": "Quellcode (MIT)", "href": "https://github.com/Skyfall91/db-trainer" }
+  ],
   "analyticsUrl": "https://dbtrainer.76-13-152-72.sslip.io"
 }

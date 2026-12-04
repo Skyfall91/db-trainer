@@ -31,7 +31,7 @@ export interface FeedbackInput {
 }
 
 export function feedbackText(f: FeedbackInput): string {
-  const lines: string[] = ['Feedback zum DB-Trainer', ''];
+  const lines: string[] = ['Feedback zum DBS-Prüfungstrainer', ''];
   const rated = RATINGS.filter(([k]) => f.ratings[k]);
   if (rated.length) {
     lines.push('Bewertung (1 = trifft nicht zu, 5 = trifft voll zu):');
@@ -55,7 +55,7 @@ export function issueUrl(repo: string, f: FeedbackInput): string {
 }
 
 export const mailUrl = (to: string, f: FeedbackInput) =>
-  `mailto:${to}?subject=${encodeURIComponent('Feedback DB-Trainer')}&body=${encodeURIComponent(feedbackText(f))}`;
+  `mailto:${to}?subject=${encodeURIComponent('Feedback DBS-Prüfungstrainer')}&body=${encodeURIComponent(feedbackText(f))}`;
 
 /** Schickt den Bogen an den Sammelserver (config.analyticsUrl). Wirft bei Fehlern. */
 export async function sendFeedback(baseUrl: string, f: FeedbackInput): Promise<void> {

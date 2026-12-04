@@ -318,9 +318,9 @@ export async function loadContentPack(): Promise<void> {
     const pack = JSON.parse(text) as Pack;
     const SQL = needsSql(pack) ? await (await import('../sql/loader')).loadSql() : null;
     const r = applyPack(pack, SQL);
-    for (const p of r.problems) console.warn(`[DB-Trainer] ${p.kind} ${p.id}: ${p.message}`);
+    for (const p of r.problems) console.warn(`[DBS-Prüfungstrainer] ${p.kind} ${p.id}: ${p.message}`);
   } catch (e) {
     packReport.problems.push({ kind: 'Paket', id: 'aufgaben.json', message: `Konnte nicht gelesen werden: ${e instanceof Error ? e.message : e}` });
-    console.warn('[DB-Trainer] aufgaben.json konnte nicht gelesen werden.', e);
+    console.warn('[DBS-Prüfungstrainer] aufgaben.json konnte nicht gelesen werden.', e);
   }
 }

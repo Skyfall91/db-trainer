@@ -67,8 +67,8 @@ export interface AppConfig {
 }
 
 export const defaults: AppConfig = {
-  appName: 'DB-Trainer',
-  tagline: 'Datenbanksysteme interaktiv üben · TH Köln, Campus Gummersbach',
+  appName: 'DBS-Prüfungstrainer',
+  tagline: 'MCT, Schlüssel, 2NF/3NF, Datenmodellierung und SQL gezielt für die DBS-Prüfung üben',
   title: '',
   favicon: '',
   logo: '',
@@ -85,10 +85,10 @@ export const defaults: AppConfig = {
     { label: 'Feedback', href: '#/feedback' },
     { label: 'QR-Code', href: '#/teilen' },
     { label: 'Dozentenmodus', href: '#/dozent' },
-    { label: 'Quellcode (MIT)', href: 'https://github.com/markusschuetze/db-trainer' },
+    { label: 'Quellcode (MIT)', href: 'https://github.com/Skyfall91/db-trainer' },
   ],
   license: 'Software: MIT · Inhalte: CC BY-SA 4.0',
-  repo: 'markusschuetze/db-trainer',
+  repo: 'Skyfall91/db-trainer',
   branch: 'main',
   analyticsUrl: '',
   feedbackUrl: '',
@@ -162,9 +162,9 @@ export async function loadRuntimeConfig(): Promise<void> {
     if (text.trimStart().startsWith('<')) return; // HTML statt JSON: keine config.json vorhanden
     const { config: merged, warnings } = mergeConfig(defaults, JSON.parse(text));
     Object.assign(config, merged);
-    for (const w of warnings) console.warn(`[DB-Trainer] ${w}`);
+    for (const w of warnings) console.warn(`[DBS-Prüfungstrainer] ${w}`);
   } catch (e) {
-    console.warn('[DB-Trainer] config.json konnte nicht gelesen werden, es gelten die Standardwerte.', e);
+    console.warn('[DBS-Prüfungstrainer] config.json konnte nicht gelesen werden, es gelten die Standardwerte.', e);
   }
 }
 
