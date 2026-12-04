@@ -7,5 +7,10 @@
   "header": "hell",
   "theme": "th-koeln",
   "themeSwitcher": false,
+  "colors": {
+    "brand": "#174a5b",
+    "brandContrast": "#ffffff",
+    "accent": "#0f766e"
+  },
   "analyticsUrl": "https://dbtrainer.76-13-152-72.sslip.io"
 }

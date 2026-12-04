@@ -9,7 +9,7 @@
 //   7. Teiltransformationen ERD -> Relationen         (8 P., richtig/falsch)
 //   8. DDL-Code lesen und beurteilen                  (3 P., richtig/falsch)
 //   9. SQL-DML/DQL-Skript lesen und beurteilen        (3 P., richtig/falsch)
-// DDL und SQL-DML/DQL machen zusammen 7 von 30 Fragen aus; Kardinalitaeten bleiben bei 5.
+// DDL und SQL-DML/DQL machen zusammen 9 von 30 Fragen aus; Kardinalitaeten bleiben bei 5.
 // Alles wird aus den vorhandenen Inhalten erzeugt; die Wahrheit ist berechnet, nicht von Hand geraten.
 
 import { ddlReadings } from '../content/mctDdl';
@@ -488,7 +488,7 @@ export function specPick(r: Rnd, seen: string[] = []): MctItem {
 }
 
 /**
- * Anteile der Fragetypen. DDL und SQL-DML/DQL machen 7 von 30 Fragen aus; Kardinalitaeten bleiben bei 5.
+ * Anteile der Fragetypen. DDL und SQL-DML/DQL machen 9 von 30 Fragen aus; Kardinalitaeten bleiben bei 5.
  * Die Normalisierung deckt Schluessel, 2NF und 3NF ab. Alle Kapitel folgen in der Reihenfolge der Skripte.
  */
 const MIX: { n30: number; make: (r: Rnd, seen: string[]) => MctItem }[] = [
@@ -498,10 +498,10 @@ const MIX: { n30: number; make: (r: Rnd, seen: string[]) => MctItem }[] = [
   { n30: 3, make: (r, s) => nfPk(r, s) },
   { n30: 2, make: (r) => nf3(r) },
   { n30: 2, make: (r, s) => nf2(r, s) },
-  { n30: 5, make: (r, s) => relPick(r, s) },
+  { n30: 3, make: (r, s) => relPick(r, s) },
   { n30: 3, make: (r, s) => erRel(r, s) },
   { n30: 2, make: (r, s) => ddlRead(r, s) },
-  { n30: 5, make: (r, s) => sqlRead(r, s) },
+  { n30: 7, make: (r, s) => sqlRead(r, s) },
 ];
 
 /** Anzahl Fragen je Typ: bei 30 Fragen genau n30, sonst anteilig; ab zehn Fragen kommt jeder Typ mindestens einmal vor. */
