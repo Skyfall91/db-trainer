@@ -30,6 +30,27 @@ export function candidateKeys(attrs: string[], fds: Fd[]): string[][] {
   return keys.filter((k) => !keys.some((o) => o.length < k.length && o.every((a) => k.includes(a))));
 }
 
+/** Erste Verletzung der 2NF: ein Nichtschlüsselattribut hängt von einem echten Teilschlüssel ab. */
+export function violation2NF(attrs: string[], fds: Fd[]): { key: string[]; lhs: string[]; rhs: string[] } | null {
+  const keys = candidateKeys(attrs, fds);
+  const prime = new Set(keys.flat());
+  const bad = projected(attrs, fds)
+    .filter(
+      (f) =>
+        f.rhs.some((a) => !prime.has(a)) &&
+        keys.some((key) => f.lhs.length < key.length && f.lhs.every((a) => key.includes(a))),
+    )
+    .sort((a, b) => a.lhs.length - b.lhs.length)[0];
+  if (!bad) return null;
+  const key = keys.find((candidate) => bad.lhs.every((a) => candidate.includes(a)))!;
+  return { key, lhs: bad.lhs, rhs: bad.rhs.filter((a) => !prime.has(a)) };
+}
+
+/** 2NF verlangt, dass kein Nichtschlüsselattribut partiell von einem Kandidatenschlüssel abhängt. */
+export function is2NF(attrs: string[], fds: Fd[]): boolean {
+  return violation2NF(attrs, fds) === null;
+}
+
 /** Auf `attrs` projizierte Abhaengigkeiten (alle nicht-trivialen X -> A mit X, A in attrs) */
 export function projected(attrs: string[], fds: Fd[]): Fd[] {
   const out: Fd[] = [];

@@ -3,12 +3,13 @@
 //   1. ER-Modell zu einer Anforderung waehlen        (1 P.)
 //   2. ER-Modell mit mehreren Entitaeten waehlen     (4 P.)
 //   3. Primaerschluessel aus Abhaengigkeiten ableiten (6 P., richtig/falsch je Attribut)
-//   4. Relationen auf 3. Normalform pruefen           (6 P., richtig/falsch je Relation)
-//   5. Relationenmodell zu einem ERD waehlen          (1 P.)
-//   6. Teiltransformationen ERD -> Relationen         (8 P., richtig/falsch)
-//   7. DDL-Code lesen und beurteilen                  (3 P., richtig/falsch)
-//   8. SQL-DML/DQL-Skript lesen und beurteilen        (3 P., richtig/falsch)
-// Etwa 30 % der Fragen sind SQL (7 und 8), Kardinalitaeten (1 und 2) bleiben bei 5 von 30.
+//   4. Relationen auf 2. Normalform pruefen           (6 P., richtig/falsch je Relation)
+//   5. Relationen auf 3. Normalform pruefen           (6 P., richtig/falsch je Relation)
+//   6. Relationenmodell zu einem ERD waehlen          (1 P.)
+//   7. Teiltransformationen ERD -> Relationen         (8 P., richtig/falsch)
+//   8. DDL-Code lesen und beurteilen                  (3 P., richtig/falsch)
+//   9. SQL-DML/DQL-Skript lesen und beurteilen        (3 P., richtig/falsch)
+// DDL und SQL-DML/DQL machen zusammen 7 von 30 Fragen aus; Kardinalitaeten bleiben bei 5.
 // Alles wird aus den vorhandenen Inhalten erzeugt; die Wahrheit ist berechnet, nicht von Hand geraten.
 
 import { ddlReadings } from '../content/mctDdl';
@@ -17,7 +18,7 @@ import { relationText, relType, toRelations, validMappings, type Card, type Phra
 import { phrases, relPhrases } from '../content/erPhrases';
 import { specializations, type Specialization } from '../content/specializations';
 import { textTasks } from '../content/textTasks';
-import { candidateKeys, is3NF, violation3NF, type Fd } from '../logic/nfSynth';
+import { candidateKeys, is2NF, is3NF, violation2NF, violation3NF, type Fd } from '../logic/nfSynth';
 import { deriveSchema } from '../logic/textTaskLogic';
 
 export interface ErRel {
@@ -220,38 +221,103 @@ export function relPick(r: Rnd, seen: string[] = []): MctItem {
 const spName = (n: number) => `Sp_${n}`;
 const fdText = (f: Fd) => `${f.lhs.join(', ')} → ${f.rhs.join(', ')}`;
 
-export function nfPk(r: Rnd): Extract<MctItem, { kind: 'tf' }> {
-  const nums = shuffle([11, 12, 13, 14, 15, 16, 17, 18, 19], r).slice(0, 5).map(spName);
-  const [k1, k2, a, b, c] = nums;
-  const templates: Fd[][] = [
-    [{ lhs: [k1, k2], rhs: [a, b] }, { lhs: [k2], rhs: [c] }, { lhs: [a], rhs: [b] }],
-    [{ lhs: [k1, k2], rhs: [a] }, { lhs: [a], rhs: [b] }, { lhs: [k1], rhs: [c] }],
-    [{ lhs: [k1, k2], rhs: [a, b, c] }, { lhs: [a], rhs: [b] }],
-    [{ lhs: [k2, k1], rhs: [c, a] }, { lhs: [c], rhs: [b] }],
+export function nfPk(r: Rnd, seen: string[] = []): Extract<MctItem, { kind: 'tf' }> {
+  const templates: ((vars: string[]) => Fd[])[] = [
+    ([k1, k2, a, b, c]) => [{ lhs: [k1, k2], rhs: [a, b] }, { lhs: [k2], rhs: [c] }, { lhs: [a], rhs: [b] }],
+    ([k1, k2, a, b, c]) => [{ lhs: [k1, k2], rhs: [a] }, { lhs: [a], rhs: [b] }, { lhs: [k1], rhs: [c] }],
+    ([k1, k2, a, b, c]) => [{ lhs: [k1, k2], rhs: [a, b, c] }, { lhs: [a], rhs: [b] }],
+    ([k1, k2, a, b, c]) => [{ lhs: [k2, k1], rhs: [c, a] }, { lhs: [c], rhs: [b] }],
+    ([k1, k2, a, b, c]) => [{ lhs: [k1], rhs: [k2, a] }, { lhs: [a], rhs: [b] }, { lhs: [b], rhs: [c] }],
+    ([k1, k2, a, b, c]) => [{ lhs: [k1, k2], rhs: [b] }, { lhs: [k2, a], rhs: [c] }],
   ];
-  const fds = shuffle(sample(templates, r), r);
+  const templateIndex = pickFresh(templates.map((_, i) => i), (i) => `nfpk-template:${i}`, seen, r);
+  const nums = shuffle([11, 12, 13, 14, 15, 16, 17, 18, 19], r).slice(0, 5).map(spName);
+  const fds = shuffle(templates[templateIndex](nums), r);
   const attrs = shuffle(nums, r);
   const key = candidateKeys(attrs, fds)[0];
-  const keyAttrs = attrs.filter((x) => key.includes(x));
-  const others = attrs.filter((x) => !key.includes(x));
-  const shown = shuffle([sample(keyAttrs, r), ...shuffle(others, r).slice(0, 2)], r);
-  const stmts: TfStatement[] = shown.map((x) => ({
+  const stmts: TfStatement[] = attrs.map((x) => ({
     text: x,
     truth: key.includes(x),
     why: key.includes(x)
       ? `${x} wird für den Schlüssel gebraucht: ohne ${x} lässt sich nicht jedes Attribut bestimmen.`
       : `${x} ist bereits durch den Schlüssel (${key.join(', ')}) bestimmt und gehört nicht dazu.`,
   }));
-  stmts.push({ text: 'Der Primärschlüssel lässt sich aus diesen Angaben nicht ableiten.', truth: false, why: `Die Hülle von (${key.join(', ')}) enthält alle Attribute, der Schlüssel ist ableitbar.` });
+  const wrongKeys = [...Array(1 << attrs.length).keys()]
+    .slice(1)
+    .map((mask) => attrs.filter((_, i) => mask & (1 << i)))
+    .filter((candidate) => candidate.length === key.length && candidate.some((x) => !key.includes(x)));
+  const wrongKey = sample(wrongKeys, r);
+  stmts.push({
+    text: `Der Primärschlüssel besteht genau aus (${wrongKey.join(', ')}).`,
+    truth: false,
+    why: `Diese Attributmenge bestimmt nicht alle Spalten. Der minimale Schlüssel ist (${key.join(', ')}).`,
+  });
   return {
     kind: 'tf',
-    id: `mct-nfpk-${nums.join('')}`,
-    src: `nf:${nums.join('')}`,
+    id: `mct-nfpk-${templateIndex}-${nums.join('')}`,
+    src: `nfpk:${templateIndex}:${nums.join('')}`,
     chapter: '05',
     points: 6,
     d: {
       intro: `Es ist diese Relation Rel2 in der 1. Normalform mit folgenden Attributnamen gegeben:\nRel2 ( ${attrs.join(', ')} )\nEs sind diese funktionalen Abhängigkeiten (FD) gegeben:\n${fds.map(fdText).join('\n')}`,
       question: 'Welche der folgenden Attribute gehören nun zum Primärschlüssel für obige Relation in der 1. Normalform? Entscheiden Sie für jedes Attribut / jede Aussage.',
+      statements: stmts,
+    },
+  };
+}
+
+/** Die Kandidatenrelationen werden anhand der FDs auf partielle Abhaengigkeiten geprueft. */
+export function nf2(r: Rnd, seen: string[] = []): Extract<MctItem, { kind: 'tf' }> {
+  const nums = shuffle([11, 12, 13, 14, 15, 16, 17, 18, 19], r).slice(0, 5).map(spName);
+  const [k1, k2, a, b, c] = nums;
+  const templates: Fd[][] = [
+    [{ lhs: [k1], rhs: [a] }, { lhs: [k2], rhs: [b] }, { lhs: [k1, k2], rhs: [c] }],
+    [{ lhs: [k1], rhs: [a, b] }, { lhs: [k2], rhs: [c] }, { lhs: [k1, k2], rhs: [a, b, c] }],
+    [{ lhs: [k2], rhs: [a] }, { lhs: [k1], rhs: [b] }, { lhs: [k1, k2], rhs: [c] }],
+  ];
+  const templateIndex = pickFresh(templates.map((_, i) => i), (i) => `nf2-template:${i}`, seen, r);
+  const fds = shuffle(templates[templateIndex], r);
+  const pool = [
+    [k1, k2, a, b, c],
+    [k1, k2, c],
+    [k1, k2, a],
+    [k1, k2, b, c],
+    [k1, k2, a, c],
+    [k1, a],
+    [k2, b],
+    [a, c],
+  ];
+  let chosen: string[][] = [];
+  for (let i = 0; i < 30; i++) {
+    chosen = shuffle(pool, r).slice(0, 4);
+    const truths = chosen.map((attrs) => is2NF(attrs, fds));
+    if (truths.some(Boolean) && truths.some((ok) => !ok)) break;
+  }
+  if (!chosen.some((attrs) => is2NF(attrs, fds)) || !chosen.some((attrs) => !is2NF(attrs, fds))) {
+    chosen = [pool[0], pool[1], pool[5], pool[3]];
+  }
+  const stmts: TfStatement[] = chosen.map((attrs, i) => {
+    const violation = violation2NF(attrs, fds);
+    const key = candidateKeys(attrs, fds)[0];
+    return {
+      text: `R${i + 1} ( ${attrs.join(', ')} )`,
+      truth: !violation,
+      why: violation
+        ? `Schlüssel von R${i + 1}: (${violation.key.join(', ')}). Die Teilmenge (${violation.lhs.join(', ')}) bestimmt ${violation.rhs.join(', ')}; das sind Nichtschlüsselattribute. Diese partielle Abhängigkeit verletzt die 2NF.`
+        : key.length === 1
+          ? `Schlüssel von R${i + 1}: (${key.join(', ')}). Bei einem einattributigen Schlüssel ist keine partielle Abhängigkeit möglich; die Relation steht in 2NF.`
+          : `Schlüssel von R${i + 1}: (${key.join(', ')}). Kein Nichtschlüsselattribut hängt von einem echten Teilschlüssel ab; die Relation steht in 2NF.`,
+    };
+  });
+  return {
+    kind: 'tf',
+    id: `mct-nf2-${templateIndex}-${nums.join('')}`,
+    src: `nf2:${templateIndex}:${nums.join('')}`,
+    chapter: '05',
+    points: 6,
+    d: {
+      intro: `Betrachten Sie eine Relation R ( ${nums.join(', ')} ) in der 1. Normalform mit dem Primärschlüssel (${k1}, ${k2}) und den folgenden funktionalen Abhängigkeiten:\n${fds.map(fdText).join('\n')}`,
+      question: 'Welche der folgenden Relationen stehen in der 2. Normalform?',
       statements: stmts,
     },
   };
@@ -422,22 +488,23 @@ export function specPick(r: Rnd, seen: string[] = []): MctItem {
 }
 
 /**
- * Anteile der Fragetypen. Etwa 30 % sind SQL (DDL lesen, DML/DQL lesen), Kardinalitaeten (Kraehenfuss) bleiben bei 5 Fragen.
- * Bei 30 Fragen sind das 9 SQL-Fragen (30 %) und 5 Kardinalitaetsfragen, dazu alle Kapitel in der Reihenfolge der Skripte.
+ * Anteile der Fragetypen. DDL und SQL-DML/DQL machen 7 von 30 Fragen aus; Kardinalitaeten bleiben bei 5.
+ * Die Normalisierung deckt Schluessel, 2NF und 3NF ab. Alle Kapitel folgen in der Reihenfolge der Skripte.
  */
 const MIX: { n30: number; make: (r: Rnd, seen: string[]) => MctItem }[] = [
   { n30: 2, make: (r, s) => erPick(r, false, s) },
   { n30: 3, make: (r, s) => erPick(r, true, s) },
   { n30: 3, make: (r, s) => specPick(r, s) },
-  { n30: 3, make: (r) => nfPk(r) },
+  { n30: 3, make: (r, s) => nfPk(r, s) },
   { n30: 2, make: (r) => nf3(r) },
+  { n30: 2, make: (r, s) => nf2(r, s) },
   { n30: 5, make: (r, s) => relPick(r, s) },
   { n30: 3, make: (r, s) => erRel(r, s) },
   { n30: 2, make: (r, s) => ddlRead(r, s) },
-  { n30: 7, make: (r, s) => sqlRead(r, s) },
+  { n30: 5, make: (r, s) => sqlRead(r, s) },
 ];
 
-/** Anzahl Fragen je Typ: bei 30 Fragen genau n30, sonst anteilig (Groesster-Rest-Verfahren), ab 9 Fragen jeder Typ mindestens einmal */
+/** Anzahl Fragen je Typ: bei 30 Fragen genau n30, sonst anteilig; ab zehn Fragen kommt jeder Typ mindestens einmal vor. */
 export function mctCounts(n: number): number[] {
   const raw = MIX.map((m) => (m.n30 * n) / 30);
   const c = raw.map((x) => Math.floor(x + 1e-9));
