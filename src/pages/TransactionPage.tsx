@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { track } from '../analytics';
+import { ErrorReportButton } from '../components/ErrorReportButton';
 import {
   ACID_NAME,
   ANOMALY_NAME,
@@ -30,10 +31,11 @@ const pickNext = <T extends { id: string }>(list: T[], prefix: string, skip?: st
   return pool[Math.floor(Math.random() * pool.length)] ?? list[0];
 };
 
-function Verdict({ ok, children }: { ok: boolean; children: React.ReactNode }) {
+function Verdict({ ok, children, itemId, topic }: { ok: boolean; children: React.ReactNode; itemId: string; topic: string }) {
   return (
     <div role="status" className={`mt-4 rounded-lg p-3 text-sm ${ok ? 'bg-ok-bg' : 'bg-bad-bg'}`}>
       <strong className={ok ? 'text-ok' : 'text-bad'}>{ok ? 'Richtig.' : 'Nicht ganz.'}</strong> {children}
+      {!ok && <ErrorReportButton itemId={itemId} topic={topic} />}
     </div>
   );
 }
@@ -85,7 +87,7 @@ function AcidCard({ task, onNext }: { task: AcidTask; onNext: () => void }) {
         ))}
       </fieldset>
       {checked && (
-        <Verdict ok={ok}>
+        <Verdict ok={ok} itemId={`tx:acid-${task.id}`} topic="ACID-Eigenschaften">
           Richtig ist {task.answer}: {ACID_NAME[task.answer]}. {task.why}
         </Verdict>
       )}
@@ -161,7 +163,7 @@ function ScheduleCard({ task, onNext }: { task: ScheduleTask; onNext: () => void
       </fieldset>
 
       {checked && (
-        <Verdict ok={okAn && okLv}>
+        <Verdict ok={okAn && okLv} itemId={`tx:sched-${task.id}`} topic="Isolation und Transaktionsabläufe">
           {okAn ? `${ANOMALY_NAME[task.answer]} stimmt.` : `Es ist: ${ANOMALY_NAME[task.answer]}.`}{' '}
           {okLv ? '' : `Bei der Ebene gilt: ${LEVEL_NAME[task.level]}. `}
           {task.why}
@@ -227,7 +229,7 @@ function RecoveryCard({ task, onNext }: { task: RecTask; onNext: () => void }) {
       </fieldset>
 
       {checked && (
-        <Verdict ok={ok}>
+        <Verdict ok={ok} itemId="tx:recovery" topic="Crash Recovery">
           Nach der Recovery: <span className="font-mono">{task.items.map((i) => `${i}${truth[i] === 'neu' ? '′' : ''}`).join('  ')}</span>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-ink">
             {recoveryWhy(task).map((w, i) => (

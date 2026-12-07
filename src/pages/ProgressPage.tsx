@@ -1,4 +1,5 @@
 import { config } from '../config';
+import { t } from '../i18n';
 import { useRef, useState } from 'react';
 import { CHAPTER_NAME, type Chapter } from '../content/mcQuestions';
 import {
@@ -7,6 +8,7 @@ import {
   importProgress,
   isFull,
   mastery,
+  openMistakes,
   passed,
   passStreak,
   percentOf,
@@ -237,6 +239,7 @@ export function ProgressPage() {
   const avg5 = last5.length ? last5.reduce((s, e) => s + percentOf(e), 0) / last5.length : null;
   const allQ = CHAPTERS.flatMap((c) => questionIds[c]);
   const qCounts = countMastery(d, allQ);
+  const mistakeCount = openMistakes(d).length;
 
   const download = () => {
     const blob = new Blob([exportProgress()], { type: 'application/json' });
@@ -254,12 +257,16 @@ export function ProgressPage() {
       </a>
       <h1 className="mt-2 text-3xl font-bold">Dein Fortschritt</h1>
       <p className="mt-1 text-sm text-muted">{storageLabel()}</p>
+      <section className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-surface p-4">
+        <span><strong>{t('Fehlertrainer')}</strong> · {t('Noch offene Fehler')}: {mistakeCount}</span>
+        <a href="#/fehler" className={btnGhost + ' no-underline'}>{t('Fehler üben')}</a>
+      </section>
 
       {/* Pruefungsreife */}
       <section className={`mt-6 rounded-card border-2 p-5 ${r.ready ? 'border-ok bg-ok-bg' : 'border-line bg-surface'}`}>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="max-w-xl">
-            <p className="text-sm font-semibold uppercase tracking-wide text-muted">Prüfungsreife</p>
+            <p className="text-sm font-semibold text-muted">Prüfungsreife</p>
             <h2 className="mt-1 text-3xl font-bold">{r.title}</h2>
             <p className="mt-2">{r.text}</p>
           </div>

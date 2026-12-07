@@ -6,6 +6,8 @@ import { nfExercises } from '../content/exercises';
 import type { DepKind, NfExercise, Table } from '../content/types';
 import { gradeHighest, gradeOneNf } from '../logic/nfGrading';
 import { markDone } from '../progress';
+import { topicById } from '../content/topics';
+import { ErrorReportButton } from '../components/ErrorReportButton';
 
 type Status = 'open' | 'wrong' | 'right' | 'revealed';
 
@@ -50,7 +52,7 @@ function TableWithGlossary({ ex, table, caption, highlight }: { ex: NfExercise; 
   );
 }
 
-function Feedback({ status, children }: { status: Status; children?: ReactNode }) {
+function Feedback({ status, children, itemId, topic }: { status: Status; children?: ReactNode; itemId: string; topic: string }) {
   if (status === 'open') return null;
   const good = status === 'right';
   return (
@@ -62,6 +64,7 @@ function Feedback({ status, children }: { status: Status; children?: ReactNode }
         {status === 'right' ? 'Richtig.' : status === 'wrong' ? 'Nicht ganz, versuche es noch einmal.' : 'Lösung:'}
       </strong>
       {children && <div className="mt-1 text-ink">{children}</div>}
+      {status === 'wrong' && <ErrorReportButton itemId={itemId} topic={topic} />}
     </div>
   );
 }
@@ -179,7 +182,7 @@ function StepOneNf({ ex, onNext }: { ex: NfExercise; onNext?: () => void }) {
           </div>
         )}
       </fieldset>
-      <Feedback status={status}>
+      <Feedback status={status} itemId={`nf:${ex.id}`} topic={topicById(ex.topicId)?.title ?? 'Normalisierung'}>
         {locked && ex.oneNF.ok && (
           <p>
             Alle Attribute sind atomar. Die Relation ist in 1NF. {ex.oneNF.fixNote}
@@ -299,7 +302,7 @@ function StepFds({ ex, onNext }: { ex: NfExercise; onNext?: () => void }) {
           );
         })}
       </ul>
-      <Feedback status={status} />
+      <Feedback status={status} itemId={`nf:${ex.id}`} topic={topicById(ex.topicId)?.title ?? 'Normalisierung'} />
       <Actions
         status={status}
         canCheck={attrs.every((a) => ans[a].from.length > 0 && ans[a].kind)}
@@ -342,7 +345,7 @@ function StepHighest({ ex, onNext }: { ex: NfExercise; onNext?: () => void }) {
           </label>
         ))}
       </fieldset>
-      <Feedback status={status}>{locked && <p>{why[ex.highestNF]}</p>}</Feedback>
+      <Feedback status={status} itemId={`nf:${ex.id}`} topic={topicById(ex.topicId)?.title ?? 'Normalisierung'}>{locked && <p>{why[ex.highestNF]}</p>}</Feedback>
       <Actions
         status={status}
         canCheck={pick !== null}
@@ -523,7 +526,7 @@ function StepBuild({
           </button>
         </div>
       )}
-      <Feedback status={status}>
+      <Feedback status={status} itemId={`nf:${ex.id}`} topic={topicById(ex.topicId)?.title ?? 'Normalisierung'}>
         {status === 'wrong' && <p>Noch nicht ganz. Prüfe Attribute, Primärschlüssel und Fremdschlüssel der markierten Relationen und die Anzahl der Relationen.</p>}
         {locked && last && ex.targetNote && <p>{ex.targetNote}</p>}
       </Feedback>

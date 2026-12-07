@@ -15,6 +15,37 @@ import { readSuspendData, scormActive, suspendLimit, writeSuspendData } from './
 /** [gesehen, richtig, Serie richtig in Folge, zuletzt (Unix-Sekunden)] */
 export type ItemStat = [number, number, number, number];
 
+export interface MistakeEntry {
+  id: string;
+  topicId: string;
+  chapter: Chapter;
+  kind: string;
+  failedAt: number;
+  lastTriedAt: number;
+  attempts: number;
+  /** 0 = noch nicht richtig wiederholt, 1 = einmal, 2 = aus dem aktiven Stapel entfernt */
+  streak: number;
+  replayId?: string;
+}
+
+/** Nur Generierungsmetadaten fuer wiederherstellbare, dynamische MCT-Aufgaben. */
+export interface ExamReplay {
+  seed: number;
+  chapters: Chapter[];
+  minutes: number;
+  allowRun: boolean;
+  mctOrder: 'chapter' | 'mixed';
+  avoid: string[];
+}
+
+export interface ExamMistakeResult {
+  id: string;
+  right: boolean;
+  topicId: string;
+  chapter: Chapter;
+  kind: string;
+}
+
 export interface ExamAttempt {
   /** eindeutige ID (Seed + Start) */
   id: string;
@@ -36,10 +67,13 @@ export interface ProgressData {
   done: string[];
   items: Record<string, ItemStat>;
   exams: ExamAttempt[];
+  /** Optional fuer Abwaertskompatibilitaet mit bisherigen Exportdateien. */
+  mistakes?: Record<string, MistakeEntry>;
+  replays?: Record<string, ExamReplay>;
 }
 
 const KEY = 'dbt:progress';
-const empty = (): ProgressData => ({ v: 1, done: [], items: {}, exams: [] });
+const empty = (): ProgressData => ({ v: 1, done: [], items: {}, exams: [], mistakes: {}, replays: {} });
 
 /* ---------------- Laden und Zusammenfuehren ---------------- */
 
@@ -47,7 +81,38 @@ function parse(raw: string | null): ProgressData | null {
   if (!raw) return null;
   try {
     const d = JSON.parse(raw) as ProgressData;
-    if (d && d.v === 1 && Array.isArray(d.done) && Array.isArray(d.exams) && d.items) return d;
+    if (d && d.v === 1 && Array.isArray(d.done) && Array.isArray(d.exams) && d.items) {
+      const mistakes = Object.fromEntries(
+        Object.entries(d.mistakes ?? {}).filter(
+          ([id, m]) =>
+            !!m &&
+            typeof m.id === 'string' &&
+            m.id === id &&
+            typeof m.topicId === 'string' &&
+            typeof m.chapter === 'string' &&
+            typeof m.kind === 'string' &&
+            Number.isFinite(m.failedAt) &&
+            Number.isFinite(m.lastTriedAt) &&
+            Number.isFinite(m.attempts) &&
+            Number.isFinite(m.streak),
+        ),
+      );
+      const replays = Object.fromEntries(
+        Object.entries(d.replays ?? {}).filter(
+          ([id, r]) =>
+            typeof id === 'string' &&
+            !!r &&
+            Number.isFinite(r.seed) &&
+            Array.isArray(r.chapters) &&
+            Number.isFinite(r.minutes) &&
+            typeof r.allowRun === 'boolean' &&
+            (r.mctOrder === 'chapter' || r.mctOrder === 'mixed') &&
+            Array.isArray(r.avoid) &&
+            r.avoid.every((x) => typeof x === 'string'),
+        ),
+      );
+      return { ...d, mistakes, replays };
+    }
   } catch {
     /* ungueltig */
   }
@@ -61,8 +126,27 @@ export function mergeProgress(a: ProgressData, b: ProgressData): ProgressData {
   const exams = [...a.exams];
   for (const e of b.exams) if (!exams.some((x) => x.id === e.id)) exams.push(e);
   exams.sort((x, y) => x.t - y.t);
-  return { v: 1, done: [...new Set([...a.done, ...b.done])], items, exams };
+  const mistakes: Record<string, MistakeEntry> = { ...(a.mistakes ?? {}) };
+  for (const [id, m] of Object.entries(b.mistakes ?? {})) {
+    if (!mistakes[id] || m.lastTriedAt >= mistakes[id].lastTriedAt) mistakes[id] = m;
+  }
+  const replays = { ...(a.replays ?? {}), ...(b.replays ?? {}) };
+  return {
+    v: 1,
+    done: [...new Set([...a.done, ...b.done])],
+    items,
+    exams,
+    mistakes,
+    replays: keepUsedReplays(mistakes, replays),
+  };
 }
+
+function keepUsedReplays(mistakes: Record<string, MistakeEntry>, replays: Record<string, ExamReplay>) {
+  const used = new Set(Object.values(mistakes).filter((m) => m.streak < 2 && m.replayId).map((m) => m.replayId!));
+  return Object.fromEntries(Object.entries(replays).filter(([id]) => used.has(id)));
+}
+
+export const openMistakes = (d: ProgressData = getProgress()) => Object.values(d.mistakes ?? {}).filter((m) => m.streak < 2);
 
 function loadLocal(): ProgressData {
   let data: ProgressData | null = null;
@@ -96,7 +180,12 @@ function ensureInit() {
 
 /** Kompakte Fassung fuer SCORM 1.2 (4096 Zeichen): aelteste Klausuren zuerst kuerzen. */
 export function compactForLimit(d: ProgressData, limit: number): string {
-  let copy: ProgressData = { ...d, exams: [...d.exams] };
+  let copy: ProgressData = {
+    ...d,
+    exams: [...d.exams],
+    mistakes: { ...(d.mistakes ?? {}) },
+    replays: keepUsedReplays(d.mistakes ?? {}, d.replays ?? {}),
+  };
   let s = JSON.stringify(copy);
   while (s.length > limit && copy.exams.length > 5) {
     copy.exams.shift();
@@ -109,6 +198,17 @@ export function compactForLimit(d: ProgressData, limit: number): string {
       entries.pop();
       copy = { ...copy, items: Object.fromEntries(entries) };
       s = JSON.stringify(copy);
+    }
+  }
+  if (s.length > limit) {
+    // Bei engen SCORM-Limits zuerst erledigte, dann aelteste Fehler aus dem suspend_data weglassen.
+    const order = Object.entries(copy.mistakes ?? {}).sort((a, b) => Number(a[1].streak < 2) - Number(b[1].streak < 2) || a[1].lastTriedAt - b[1].lastTriedAt);
+    for (const [id] of order) {
+      const mistakes = { ...(copy.mistakes ?? {}) };
+      delete mistakes[id];
+      copy = { ...copy, mistakes, replays: keepUsedReplays(mistakes, copy.replays ?? {}) };
+      s = JSON.stringify(copy);
+      if (s.length <= limit) break;
     }
   }
   return s;
@@ -169,7 +269,12 @@ export function recordItem(id: string, right: boolean) {
 }
 
 /** Probeklausur eintragen (einmalig pro Klausur) inkl. Ergebnis je Aufgabe */
-export function recordExam(attempt: ExamAttempt, itemResults: { id: string; right: boolean }[]): boolean {
+export function recordExam(
+  attempt: ExamAttempt,
+  itemResults: { id: string; right: boolean }[],
+  mistakeResults: ExamMistakeResult[] = [],
+  replay?: ExamReplay,
+): boolean {
   ensureInit();
   if (state.exams.some((e) => e.id === attempt.id)) return false;
   update((d) => {
@@ -178,9 +283,67 @@ export function recordExam(attempt: ExamAttempt, itemResults: { id: string; righ
       const [seen, ok, streak] = items[r.id] ?? [0, 0, 0, 0];
       items[r.id] = [seen + 1, ok + (r.right ? 1 : 0), r.right ? streak + 1 : 0, attempt.t];
     }
-    return { ...d, items, exams: [...d.exams, attempt] };
+    const mistakes = { ...(d.mistakes ?? {}) };
+    for (const r of mistakeResults) {
+      const previous = mistakes[r.id];
+      if (!r.right) {
+        mistakes[r.id] = {
+          id: r.id,
+          topicId: r.topicId,
+          chapter: r.chapter,
+          kind: r.kind,
+          failedAt: attempt.t,
+          lastTriedAt: attempt.t,
+          attempts: (previous?.attempts ?? 0) + 1,
+          streak: 0,
+          ...(replay && (r.kind === 'pick' || r.kind === 'tf') ? { replayId: attempt.id } : {}),
+        };
+      } else if (previous && previous.streak < 2) {
+        const streak = Math.min(2, previous.streak + 1);
+        mistakes[r.id] = { ...previous, lastTriedAt: attempt.t, attempts: previous.attempts + 1, streak, ...(streak === 2 ? { replayId: undefined } : {}) };
+      }
+    }
+    const replays = { ...(d.replays ?? {}) };
+    if (replay && mistakeResults.some((r) => !r.right && (r.kind === 'pick' || r.kind === 'tf'))) replays[attempt.id] = replay;
+    return {
+      ...d,
+      items,
+      mistakes,
+      replays: keepUsedReplays(mistakes, replays),
+      exams: [...d.exams, attempt],
+    };
   });
   return true;
+}
+
+/** Eine Fehlertrainer-Wiederholung eintragen; nur volle Punkte zaehlen als richtig. */
+export function recordMistakeReview(id: string, right: boolean) {
+  update((d) => {
+    const previous = d.mistakes?.[id];
+    if (!previous || previous.streak >= 2) return d;
+    const t = now();
+    const streak = right ? Math.min(2, previous.streak + 1) : 0;
+    const mistakes = {
+      ...(d.mistakes ?? {}),
+      [id]: {
+        ...previous,
+        failedAt: right ? previous.failedAt : t,
+        lastTriedAt: t,
+        attempts: previous.attempts + 1,
+        streak,
+        ...(streak === 2 ? { replayId: undefined } : {}),
+      },
+    };
+    return { ...d, mistakes, replays: keepUsedReplays(mistakes, d.replays ?? {}) };
+  });
+}
+
+export function deleteMistake(id: string) {
+  update((d) => {
+    const mistakes = { ...(d.mistakes ?? {}) };
+    delete mistakes[id];
+    return { ...d, mistakes, replays: keepUsedReplays(mistakes, d.replays ?? {}) };
+  });
 }
 
 /** Eine einzelne Probeklausur aus dem Verlauf entfernen (die Statistik der einzelnen Fragen bleibt) */

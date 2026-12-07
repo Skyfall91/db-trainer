@@ -1,4 +1,5 @@
 import { t } from '../i18n';
+import { ErrorReportButton } from './ErrorReportButton';
 import type { CheckResult } from '../sql/ddlGrading';
 import type { StatementResult } from '../sql/oracle';
 
@@ -61,7 +62,7 @@ export function StatementOutput({ results }: { results: StatementResult[] }) {
   );
 }
 
-export function CheckList({ checks, passed, nextHref, onNext }: { checks: CheckResult[]; passed: boolean; nextHref?: string; onNext?: () => void }) {
+export function CheckList({ checks, passed, nextHref, onNext, itemId, topic }: { checks: CheckResult[]; passed: boolean; nextHref?: string; onNext?: () => void; itemId?: string; topic?: string }) {
   return (
     <div role="status" className={`rounded-card border p-4 ${passed ? 'border-ok bg-ok-bg' : 'border-bad bg-bad-bg'}`}>
       <p className={`font-bold ${passed ? 'text-ok' : 'text-bad'}`}>
@@ -95,6 +96,7 @@ export function CheckList({ checks, passed, nextHref, onNext }: { checks: CheckR
           {t('Nächste Aufgabe')}
         </a>
       )}
+      {!passed && <ErrorReportButton itemId={itemId} topic={topic} area="SQL-Aufgabe" />}
     </div>
   );
 }

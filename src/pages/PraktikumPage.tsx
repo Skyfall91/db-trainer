@@ -56,7 +56,7 @@ function Overview() {
       <ul className="mt-6 grid gap-4 sm:grid-cols-2">
         {sheets.map((w) => (
           <li key={w.id} className="flex flex-col rounded-card border border-line bg-surface p-5">
-            <span className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <span className="text-xs font-semibold text-muted">
               {w.origin === 'eingebaut' ? 'Übungsblatt' : w.origin === 'paket' ? 'Vom Dozenten' : 'Geladene Datei'} · {w.tasks.length} Aufgaben
             </span>
             <h2 className="mt-1 text-lg font-bold">{w.title}</h2>

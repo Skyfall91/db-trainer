@@ -76,7 +76,7 @@ export function ReviewTab() {
             </div>
             <p className="mt-2 whitespace-pre-line text-sm font-semibold">{r.text}</p>
             <div className="mt-2 rounded-lg bg-bg p-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">Lösung</p>
+              <p className="text-xs font-semibold text-muted">Lösung</p>
               <p className="mt-1 whitespace-pre-line font-mono text-xs leading-5">{r.answer}</p>
             </div>
             {r.explanation && <p className="mt-2 whitespace-pre-line text-sm text-muted">{r.explanation}</p>}

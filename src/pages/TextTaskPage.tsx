@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { track } from '../analytics';
+import { ErrorReportButton } from '../components/ErrorReportButton';
 import { ErDiagram } from '../components/ErDiagram';
 import { RelationView } from '../components/RelationView';
 import { CARD_LABEL, CARDS, type Card } from '../content/erPhrases';
@@ -34,7 +35,7 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Feedback({ status, children }: { status: Status; children?: ReactNode }) {
+function Feedback({ status, children, itemId, topic }: { status: Status; children?: ReactNode; itemId: string; topic: string }) {
   if (status === 'open') return null;
   return (
     <div role="status" className={`mt-4 rounded-lg p-3 text-sm ${status === 'right' ? 'bg-ok-bg' : 'bg-bad-bg'}`}>
@@ -42,6 +43,7 @@ function Feedback({ status, children }: { status: Status; children?: ReactNode }
         {status === 'right' ? 'Richtig.' : status === 'wrong' ? 'Nicht ganz, versuche es noch einmal.' : 'Lösung:'}
       </strong>
       {children && <div className="mt-1 text-ink">{children}</div>}
+      {status === 'wrong' && <ErrorReportButton itemId={itemId} topic={topic} />}
     </div>
   );
 }
@@ -98,7 +100,7 @@ function StepEntities({ t, onDone, onNext, flag }: { t: TextTask; onDone: (chose
           );
         })}
       </div>
-      <Feedback status={status}>
+      <Feedback status={status} itemId={`tt:${t.id}`} topic={topicById(t.topicId)?.title ?? 'Textaufgaben'}>
         {status === 'wrong' && (
           <p>
             {missing.length > 0 && <>Es fehlen noch {missing.length} Entität(en). </>}
@@ -166,7 +168,7 @@ function StepRelationships({ t, onNext, flag }: { t: TextTask; onNext?: () => vo
           );
         })}
       </ul>
-      <Feedback status={status}>{status === 'wrong' && <p>Prüfe, welche Verbindungen der Text wirklich beschreibt und ob eine fehlt.</p>}</Feedback>
+      <Feedback status={status} itemId={`tt:${t.id}`} topic={topicById(t.topicId)?.title ?? 'Textaufgaben'}>{status === 'wrong' && <p>Prüfe, welche Verbindungen der Text wirklich beschreibt und ob eine fehlt.</p>}</Feedback>
       <Actions
         status={status}
         canCheck={chosen.length > 0}
@@ -232,7 +234,7 @@ function StepCardinalities({ t, onNext, flag }: { t: TextTask; onNext?: () => vo
           );
         })}
       </div>
-      <Feedback status={status} />
+      <Feedback status={status} itemId={`tt:${t.id}`} topic={topicById(t.topicId)?.title ?? 'Textaufgaben'} />
       <Actions
         status={status}
         canCheck={t.relationships.every((r) => a[relKey(r)]?.c12 && a[relKey(r)]?.c21)}
@@ -290,7 +292,7 @@ function StepKeys({ t, onNext, flag }: { t: TextTask; onNext?: () => void; flag:
           </li>
         ))}
       </ul>
-      <Feedback status={status} />
+      <Feedback status={status} itemId={`tt:${t.id}`} topic={topicById(t.topicId)?.title ?? 'Textaufgaben'} />
       <Actions
         status={status}
         canCheck={t.entities.every((e) => a[e.name])}
@@ -339,7 +341,7 @@ function StepSpecialization({ t, onNext, flag }: { t: TextTask; onNext?: () => v
           {locked && <p className="mt-2 text-sm text-muted">{s.why}</p>}
         </div>
       ))}
-      <Feedback status={status} />
+      <Feedback status={status} itemId={`tt:${t.id}`} topic={topicById(t.topicId)?.title ?? 'Textaufgaben'} />
       <Actions
         status={status}
         canCheck={specs.every((_, i) => a[i]?.disjoint !== undefined && a[i]?.total !== undefined)}
@@ -402,7 +404,7 @@ export function TextTaskList() {
       <ul className="mt-6 grid gap-4 sm:grid-cols-2">
         {textTasks.map((t) => (
           <li key={t.id} className="flex flex-col rounded-card border border-line bg-surface p-5">
-            <span className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <span className="text-xs font-semibold text-muted">
               {LEVEL_NAME[t.level]} · {topicById(t.topicId)?.title}
               {isDone(`tt:${t.id}`) && <span className="ml-2 text-ok">✓ gelöst</span>}
             </span>

@@ -18,7 +18,7 @@ export function DdlList() {
       <ul className="mt-6 grid gap-4 sm:grid-cols-2">
         {ddlExercises.map((ex, i) => (
           <li key={ex.id} className="flex flex-col rounded-card border border-line bg-surface p-5">
-            <span className="text-xs font-semibold uppercase tracking-wide text-muted">
+            <span className="text-xs font-semibold text-muted">
               Aufgabe {i + 1} · {levelName[ex.level]}
             </span>
             <h2 className="mt-1 text-lg font-bold">{ex.title}</h2>

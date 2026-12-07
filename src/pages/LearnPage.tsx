@@ -5,6 +5,7 @@ import { CHAPTER_NAME, mcQuestions, type Chapter, type McQuestion } from '../con
 import { mastery, recordItem, useProgress, type Mastery, type ProgressData } from '../progress';
 import { CHAPTERS } from '../progressCatalog';
 import { topicById, topicsOf } from '../content/topics';
+import { ErrorReportButton } from '../components/ErrorReportButton';
 
 const btn = 'rounded-lg bg-brand px-4 py-2 font-semibold text-brand-contrast disabled:opacity-50';
 
@@ -104,7 +105,7 @@ export function LearnPage({ topicId }: { topicId?: string }) {
 
       {q && (
         <section className="mt-4 rounded-card border border-line bg-surface p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="text-xs font-semibold text-muted">
             {topicById(q.topicId)?.title ?? CHAPTER_NAME[q.chapter]} · {
               { neu: 'neue Frage', falsch: 'zuletzt falsch', gelernt: 'zuletzt richtig', sicher: 'sicher' }[mastery(d.items[`mc:${q.id}`])]
             }
@@ -142,9 +143,12 @@ export function LearnPage({ topicId }: { topicId?: string }) {
             </div>
           </fieldset>
           {checked && (
-            <p role="status" className={`mt-3 text-sm ${right ? 'text-ok' : 'text-bad'}`}>
-              <strong>{right ? 'Richtig.' : 'Leider falsch.'}</strong> <span className="text-ink">{q.explanation}</span>
-            </p>
+            <div>
+              <p role="status" className={`mt-3 text-sm ${right ? 'text-ok' : 'text-bad'}`}>
+                <strong>{right ? 'Richtig.' : 'Leider falsch.'}</strong> <span className="text-ink">{q.explanation}</span>
+              </p>
+              {!right && <ErrorReportButton itemId={`mc:${q.id}`} topic={topicById(q.topicId)?.title ?? CHAPTER_NAME[q.chapter]} area="Wissensfragen" />}
+            </div>
           )}
           <div className="mt-4">
             {!checked ? (

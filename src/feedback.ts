@@ -30,6 +30,52 @@ export interface FeedbackInput {
   version: string;
 }
 
+export interface ErrorReportContext {
+  area?: string;
+  itemId?: string;
+  topic?: string;
+  route?: string;
+  version: string;
+}
+
+/** Kontext fuer einen Fehlerbericht: keine Antworten, Texteingaben oder Geraetedaten. */
+export function errorReportContext(route: string, context: Omit<ErrorReportContext, 'route'>): ErrorReportContext {
+  const cleanRoute = route.split('?')[0].replace(/^#?/, '').split('/').filter(Boolean).slice(0, 2).join('/');
+  return { ...context, route: `/${cleanRoute}` };
+}
+
+/** Baut einen nur vorausgefuellten GitHub-Entwurf. Es wird keine Anfrage abgesendet. */
+export function errorReportUrl(repo: string, context: ErrorReportContext): string | null {
+  const target = repo.trim();
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(target)) return null;
+  const lines = [
+    'Bitte beschreibe den Fehler und was du erwartet hast.',
+    '',
+    'Automatischer Kontext (ohne Antwortdaten):',
+    `- Version: ${context.version}`,
+    `- Bereich: ${context.area || context.route || '–'}`,
+    ...(context.itemId ? [`- Aufgabenkennung: ${context.itemId}`] : []),
+    ...(context.topic ? [`- Thema: ${context.topic}`] : []),
+    '',
+    'Bitte keine persönlichen Daten oder eigenen Antworten ergänzen.',
+  ];
+  const params = new URLSearchParams({ title: 'Fehler im Prüfungstrainer', body: lines.join('\n') });
+  return `https://github.com/${target}/issues/new?${params.toString()}`;
+}
+
+/** Fallback fuer eine Feedbackseite ohne konfiguriertes GitHub-Repository. */
+export function errorReportFeedbackHref(context: ErrorReportContext): string {
+  const problem = [
+    'Fehler melden',
+    `Bereich: ${context.area || context.route || '–'}`,
+    ...(context.itemId ? [`Aufgabenkennung: ${context.itemId}`] : []),
+    ...(context.topic ? [`Thema: ${context.topic}`] : []),
+    `Version: ${context.version}`,
+  ].join('\n');
+  const params = new URLSearchParams({ problem });
+  return `#/feedback?${params.toString()}`;
+}
+
 export function feedbackText(f: FeedbackInput): string {
   const lines: string[] = ['Feedback zum DBS-Prüfungstrainer', ''];
   const rated = RATINGS.filter(([k]) => f.ratings[k]);

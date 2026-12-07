@@ -11,6 +11,7 @@ import { DmlErrorCard, MarktplatzAside } from './DmlErrorPage';
 import { ItemInput, Solution } from './ExamPage';
 import { sqlExercises } from '../content/sqlExercises';
 import { SqlExercisePage } from './SqlExercisePage';
+import { ErrorReportButton } from '../components/ErrorReportButton';
 
 const btn = 'rounded-lg bg-brand px-4 py-2 font-semibold text-brand-contrast disabled:opacity-50';
 const btnGhost = 'rounded-lg border border-line bg-surface px-4 py-2 font-semibold';
@@ -58,6 +59,7 @@ function McCard({ item, onNext }: { item: Extract<Item, { kind: 'mc' }>; onNext:
           <div className="mt-2 text-ink">
             <Solution item={exam} />
           </div>
+          {!full && <ErrorReportButton itemId={exam.id} topic={item.q.topicId} area="SQL-DML" />}
         </div>
       )}
       <div className="mt-4 flex gap-3">
@@ -114,9 +116,12 @@ function PredictCard({ task, onNext }: { task: PredictTask; onNext: () => void }
         </div>
       </fieldset>
       {checked && (
-        <p role="status" className={`mt-4 rounded-lg p-3 text-sm ${ok ? 'bg-ok-bg' : 'bg-bad-bg'}`}>
-          <strong className={ok ? 'text-ok' : 'text-bad'}>{ok ? 'Richtig.' : 'Nicht ganz.'}</strong> <span className="text-ink">{task.why}</span>
-        </p>
+        <div>
+          <p role="status" className={`mt-4 rounded-lg p-3 text-sm ${ok ? 'bg-ok-bg' : 'bg-bad-bg'}`}>
+            <strong className={ok ? 'text-ok' : 'text-bad'}>{ok ? 'Richtig.' : 'Nicht ganz.'}</strong> <span className="text-ink">{task.why}</span>
+          </p>
+          {!ok && <ErrorReportButton itemId={`dmlpred:${task.id}`} topic="SQL-DML" />}
+        </div>
       )}
       <div className="mt-4 flex gap-3">
         {!checked ? (

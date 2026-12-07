@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { track } from '../analytics';
+import { ErrorReportButton } from '../components/ErrorReportButton';
 import { ErDiagram } from '../components/ErDiagram';
 import { RelationView } from '../components/RelationView';
 import { previewTables, RelPreview, type PkChoice } from '../components/RelPreview';
@@ -149,6 +150,7 @@ export function RelPage() {
             <div className="mt-3 rounded-lg bg-surface p-3">
               <RelationView relations={toRelations(p, shown)} />
             </div>
+            {!allOk && <ErrorReportButton itemId={`rel:${p.id}`} topic={`Relationenmodell (${relType(p)})`} />}
           </div>
         )}
 

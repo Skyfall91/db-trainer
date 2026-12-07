@@ -4,6 +4,7 @@ import { ConsentBanner } from './ConsentBanner';
 import { getLang, LANGS, setLang, t, type Lang } from '../i18n';
 const tl = (de: string) => t(de);
 import { applyTheme, currentTheme, THEME_LABEL, themes } from '../theme';
+import { openMistakes, useProgress } from '../progress';
 
 /** ?embed=1 blendet Kopf- und Fußzeile für eingebettete Seiten aus. */
 const embedded = (() => {
@@ -15,6 +16,8 @@ const embedded = (() => {
 })();
 
 export function Layout({ children }: { children: ReactNode }) {
+  const progress = useProgress();
+  const mistakeCount = openMistakes(progress).length;
   const light = config.header === 'hell';
   const fg = light ? 'text-ink' : 'text-brand-contrast';
   if (embedded)
@@ -49,6 +52,9 @@ export function Layout({ children }: { children: ReactNode }) {
             <span className={`whitespace-nowrap text-xl font-bold ${fg}`}>{config.appName}</span>
           </a>
           <nav aria-label={t('Hauptnavigation')} className="ml-auto flex gap-2 text-sm font-semibold">
+            <a href="#/fehler" className={fg + ' inline-block px-2 py-2.5 no-underline hover:underline'}>
+              {t('Fehler üben')}{mistakeCount > 0 ? ' (' + mistakeCount + ')' : ''}
+            </a>
             <a href="#/fortschritt" className={`${fg} inline-block px-2 py-2.5 no-underline hover:underline`}>
               {t('Fortschritt')}
             </a>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { track } from '../analytics';
+import { ErrorReportButton } from '../components/ErrorReportButton';
 import { DataTable } from '../components/DataTable';
 import { distractors, evaluate, raTables, raTasks, selectedRows, showTask, type RaTask } from '../content/algebra';
 import { freshOrder, touchSeen } from '../logic/seen';
@@ -84,6 +85,7 @@ function RaCard({ task, onNext }: { task: RaTask; onNext: () => void }) {
             {task.where ? 'σ wählt die Zeilen, ' : ''}
             {task.cols ? 'π wählt (und benennt) die Spalten' : 'ohne π bleiben alle Spalten erhalten'}.
           </p>
+          {!ok && <ErrorReportButton itemId={`ra:${task.id}`} topic="Relationale Algebra" />}
         </div>
       )}
 

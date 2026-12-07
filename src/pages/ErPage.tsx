@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { track } from '../analytics';
+import { ErrorReportButton } from '../components/ErrorReportButton';
 import { CrowLegend, ErDiagram } from '../components/ErDiagram';
 import { CARD_LABEL, CARDS, phrases, relType, type Card } from '../content/erPhrases';
 import { useMixed } from '../useMixed';
@@ -101,6 +102,7 @@ function CardinalityTrainer() {
           <div className="mt-3 flex justify-center">
             <ErDiagram e1={p.e1.name} e2={p.e2.name} verb={p.verb} c12={p.c12} c21={p.c21} label="Lösung" />
           </div>
+          {!(ok12 && ok21) && <ErrorReportButton itemId={`er:${p.id}`} topic="Kardinalitäten" />}
         </div>
       )}
       <div className="mt-4 flex gap-3">
@@ -183,6 +185,7 @@ function SpecializationTrainer() {
         <div role="status" className={`mt-4 rounded-lg p-3 text-sm ${ok ? 'bg-ok-bg' : 'bg-bad-bg'}`}>
           <strong className={ok ? 'text-ok' : 'text-bad'}>{ok ? 'Richtig.' : 'Nicht ganz.'}</strong>{' '}
           {s.disjoint ? 'Disjunkt' : 'Überlappend'} und {s.total ? 'vollständig' : 'partiell'}. {s.why}
+          {!ok && <ErrorReportButton itemId={`spez:${s.id}`} topic="Spezialisierung" />}
         </div>
       )}
       <div className="mt-4">

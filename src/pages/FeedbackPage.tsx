@@ -14,10 +14,11 @@ const guessDevice = () => {
 };
 
 export function FeedbackPage() {
+  const reportContext = new URLSearchParams(location.hash.split('?')[1] ?? '').get('problem') ?? '';
   const [f, setF] = useState<FeedbackInput>({
     ratings: {},
     area: '',
-    problem: '',
+    problem: reportContext,
     wish: '',
     liked: '',
     device: guessDevice(),

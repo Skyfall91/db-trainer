@@ -160,7 +160,7 @@ export function EditorExercise({
           {loadError && <p className="text-sm text-bad">Datenbank konnte nicht geladen werden: {loadError}</p>}
           <p className="text-xs text-muted">{freshNote} Fehler stoppen das Skript nicht, wie in SQL Developer.</p>
 
-          {graded && out && <CheckList checks={out.checks} passed={out.passed} nextHref={nextHref} onNext={onNext} />}
+          {graded && out && <CheckList checks={out.checks} passed={out.passed} nextHref={nextHref} onNext={onNext} itemId={tracking?.id ?? progressId} topic={topic} />}
 
           {showSolution && (
             <div className="rounded-card border border-line bg-surface p-4">

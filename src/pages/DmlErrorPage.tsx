@@ -4,6 +4,7 @@ import { track } from '../analytics';
 import { dmlErrorTasks, ERROR_CAUSE, type DmlErrorTask, type ErrorCode } from '../content/dmlErrors';
 import { MARKTPLATZ_RELATIONS } from '../content/scenarios/marktplatz';
 import { isDone, markDone } from '../progress';
+import { ErrorReportButton } from '../components/ErrorReportButton';
 
 const btn = 'rounded-lg bg-brand px-4 py-2 font-semibold text-brand-contrast disabled:opacity-50';
 const CONSTRAINTS = [
@@ -125,6 +126,7 @@ export function DmlErrorCard({ task, onNext }: { task: DmlErrorTask; onNext: () 
                 ))}
               </ul>
               <p className="mt-2 text-ink">{task.why}</p>
+              {!allOk && <ErrorReportButton itemId={`dmlerr:${task.id}`} topic="SQL-DML" />}
             </div>
           )}
 

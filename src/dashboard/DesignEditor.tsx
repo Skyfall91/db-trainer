@@ -151,7 +151,7 @@ export function DesignEditor() {
             <div className="space-y-3 p-4" style={{ color: '#16202e' }}>
               <p className="text-sm">{cfg.tagline}</p>
               <div className="rounded-lg border bg-white p-3" style={{ borderColor: colors.brand }}>
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Skript 05</p>
+                <p className="text-xs font-semibold text-gray-500">Skript 05</p>
                 <p className="font-bold">Normalisierung</p>
                 <span className="mt-2 inline-block rounded-lg px-3 py-1.5 text-sm font-semibold" style={{ background: colors.brand, color: colors.brandContrast }}>Starten</span>
                 <span className="ml-3 text-sm underline" style={{ color: colors.accent }}>Link in Akzentfarbe</span>

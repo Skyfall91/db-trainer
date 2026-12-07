@@ -1,6 +1,6 @@
 import { config } from '../config';
 import { L, getLang, t } from '../i18n';
-import { useProgress } from '../progress';
+import { openMistakes, useProgress } from '../progress';
 import { readiness } from './ProgressPage';
 
 interface Module {
@@ -102,6 +102,7 @@ const modules: Module[] = [
 export function Home() {
   const d = useProgress();
   const r = readiness(d);
+  const mistakeCount = openMistakes(d).length;
   return (
     <>
       <h1 className="text-3xl font-bold">{config.appName}</h1>
@@ -120,7 +121,7 @@ export function Home() {
         }`}
       >
         <span>
-          <span className="block text-sm font-semibold uppercase tracking-wide text-muted">{t('Dein Stand')}</span>
+          <span className="block text-sm font-semibold text-muted">{t('Dein Stand')}</span>
           <span className="mt-1 block text-2xl font-bold">{t(r.title)}</span>
           <span className="mt-1 block text-sm text-muted">
             {t('{n} Probeklausuren · {a} von {b} in Folge bestanden · {c} von {e} Wissensfragen sicher', { n: d.exams.length, a: Math.min(r.streak, config.readyStreak), b: config.readyStreak, c: r.sure, e: r.total })}
@@ -128,10 +129,16 @@ export function Home() {
         </span>
         <span className="font-semibold underline">{t('Zum Fortschritt →')}</span>
       </a>
+      {mistakeCount > 0 && (
+        <a href="#/fehler" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 no-underline">
+          <span><strong>{t('Fehlertrainer')}</strong> · {t('Noch offene Fehler')}: {mistakeCount}</span>
+          <span className="font-semibold underline">{t('Nur Fehler üben')} →</span>
+        </a>
+      )}
       <ul className="mt-8 grid gap-4 sm:grid-cols-2">
         {modules.map((m) => (
           <li key={m.title} className="flex flex-col rounded-card border border-line bg-surface p-5">
-            <span className="text-xs font-semibold uppercase tracking-wide text-muted">{t(m.script)}</span>
+            <span className="text-xs font-semibold text-muted">{t(m.script)}</span>
             <h2 className="mt-1 text-lg font-bold">{t(m.title)}</h2>
             <p className="mt-1 flex-1 text-sm text-muted">{t(m.text)}</p>
             {m.href ? (

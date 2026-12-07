@@ -27,6 +27,7 @@ import { DmlOverview } from './pages/DmlOverview';
 import { ProvokePage } from './pages/ProvokePage';
 import { AlgebraPage } from './pages/AlgebraPage';
 import { TransactionPage } from './pages/TransactionPage';
+import { MistakeTrainerPage } from './pages/MistakeTrainerPage';
 
 // Hash-Routing: funktioniert statisch ueberall, auch in iFrames und LMS-Paketen.
 function useRoute() {
@@ -39,7 +40,7 @@ function useRoute() {
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
-  return hash.replace(/^#/, '').split('/').filter(Boolean);
+  return hash.replace(/^#/, '').split('/').filter(Boolean).map((part) => part.split('?')[0]);
 }
 
 function route(page?: string, id?: string, id2?: string): ReactNode {
@@ -80,6 +81,8 @@ function route(page?: string, id?: string, id2?: string): ReactNode {
       return <AuthorPage />;
     case 'feedback':
       return <FeedbackPage />;
+    case 'fehler':
+      return <MistakeTrainerPage topicId={id} />;
     case 'teilen':
       return <SharePage />;
     case 'fortschritt':
@@ -109,6 +112,7 @@ const PAGE_TITLE: Record<string, string> = {
   dozent: 'Dozentenmodus',
   autor: 'Aufgabe hinzufügen',
   feedback: 'Feedback',
+  fehler: 'Fehlertrainer',
   teilen: 'QR-Code zum Teilen',
 };
 

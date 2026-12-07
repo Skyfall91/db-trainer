@@ -5,6 +5,7 @@ import { CHAPTER_NAME } from '../content/mcQuestions';
 import { buildPool, difficultyOf, gradeItem, LEVEL_NAME, pickRandom, type Answer, type ExamItem, type ItemResult, type Level } from '../exam/exam';
 import { markDone, recordItem } from '../progress';
 import { topicOfItem } from '../progressCatalog';
+import { ErrorReportButton } from '../components/ErrorReportButton';
 import { useSql } from '../useSql';
 import { ItemInput, itemTitle, Solution } from './ExamPage';
 
@@ -115,7 +116,7 @@ export function RandomPage() {
 
       {item && (
         <section className="mt-4 rounded-card border border-line bg-surface p-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="text-xs font-semibold text-muted">
             Aufgabe {stats.n + 1} · {CHAPTER_NAME[item.chapter] ?? item.chapter} · Schwierigkeit {LEVEL_NAME[lvl]} {'★'.repeat(lvl)}
             {'☆'.repeat(3 - lvl)}
           </p>
@@ -134,6 +135,7 @@ export function RandomPage() {
               <div className="mt-3 text-ink">
                 <Solution item={item} />
               </div>
+              {!full && <ErrorReportButton itemId={item.id} topic={topicOfItem(item.id) ?? item.chapter} area="Zufallsmodus" />}
             </div>
           )}
           <div className="mt-4 flex gap-3">

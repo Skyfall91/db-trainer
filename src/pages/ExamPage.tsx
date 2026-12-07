@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { DataTable } from '../components/DataTable';
+import { ErrorReportButton } from '../components/ErrorReportButton';
 import { ErDiagram } from '../components/ErDiagram';
 import { ScenarioBrowser } from '../components/ScenarioBrowser';
 import { RelationView } from '../components/RelationView';
 import { ARTIFICIAL, deriveSchema, entityCandidates, keyOptions, relationshipCandidates, relKey } from '../logic/textTaskLogic';
 import { SqlEditor } from '../components/SqlEditor';
 import { StatementOutput } from '../components/SqlOutput';
-import { CARD_LABEL, CARDS, fkNotNull, toRelations, validMappings, type Card, type Mapping } from '../content/erPhrases';
+import { CARD_LABEL, CARDS, fkNotNull, relPhrases, toRelations, validMappings, type Card, type Mapping } from '../content/erPhrases';
 import { CHAPTER_NAME, FULL_EXAM_CHAPTERS, type Chapter } from '../content/mcQuestions';
 import type { DepKind } from '../content/types';
 import {
@@ -24,8 +25,8 @@ import {
 } from '../exam/exam';
 import { topicById } from '../content/topics';
 import { track } from '../analytics';
-import { recordExam, type ExamAttempt } from '../progress';
-import { topicOfItem } from '../progressCatalog';
+import { recordExam, type ExamAttempt, type ExamMistakeResult, type ExamReplay } from '../progress';
+import { relTopic, topicOfItem } from '../progressCatalog';
 import { reportScore } from '../scorm';
 import { runExercise } from '../sql/ddlGrading';
 import type { StatementResult } from '../sql/oracle';
@@ -50,6 +51,28 @@ const saveSeen = (l: string[]) => {
     /* ignorieren */
   }
 };
+
+const topicOfExamItem = (item: ExamItem): string => {
+  const direct = topicOfItem(item.id);
+  if (direct) return direct;
+  if (item.kind === 'pick' || item.kind === 'tf') {
+    if (item.src.startsWith('nfpk:') || item.src.startsWith('nf2:')) return '05-2nf';
+    if (item.src.startsWith('nf:')) return '05-3nf';
+    if (item.src.startsWith('tt:')) return topicOfItem(item.src) ?? '';
+    if (item.src.startsWith('ph:')) {
+      const id = item.src.slice(3);
+      if (item.chapter === '02') return '02-kraehenfuss';
+      if (item.chapter === '04') {
+        const phrase = relPhrases.find((p) => p.id === id);
+        if (phrase) return relTopic(phrase);
+      }
+    }
+    if (item.src.startsWith('sp:')) return '03-spezialisierung';
+  }
+  return '';
+};
+
+const mctReplayAvoid = (values: string[]) => values.filter((x) => /^(ph:|tt:|sp:|nfpk-template:|nf2-template:|dd:|sq:)/.test(x));
 
 const btn = 'rounded-lg bg-brand px-4 py-2 font-semibold text-brand-contrast disabled:opacity-50';
 const btnGhost = 'rounded-lg border border-line bg-surface px-4 py-2 font-semibold';
@@ -677,7 +700,8 @@ export function ExamPage() {
 
   // Ergebnis an die Lernplattform melden (nur im SCORM-Paket aktiv), sobald SQL bewertet werden konnte
   useEffect(() => {
-    if (!state?.submittedAt || !SQL || !results.length) return;
+    const needsDatabase = items.some((item) => item.kind === 'ddl' || item.kind === 'sql');
+    if (!state?.submittedAt || !results.length || (needsDatabase && !SQL)) return;
     const max = items.reduce((s, i) => s + i.points, 0);
     const got = results.reduce((s, r) => s + r.points, 0);
     reportScore(max ? (100 * got) / max : 0);
@@ -698,6 +722,23 @@ export function ExamPage() {
         k,
       },
       items.flatMap((it, i) => (it.kind === 'pick' || it.kind === 'tf' ? [] : [{ id: it.id, right: results[i].points === it.points }])),
+      items.map((it, i): ExamMistakeResult => ({
+        id: it.id,
+        right: results[i].points === it.points,
+        topicId: topicOfExamItem(it),
+        chapter: it.chapter,
+        kind: it.kind,
+      })),
+      state.format === 'mct'
+        ? ({
+            seed: state.seed,
+            chapters: state.chapters,
+            minutes: state.minutes,
+            allowRun: state.allowRun,
+            mctOrder: state.mctOrder ?? 'chapter',
+            avoid: mctReplayAvoid(state.avoid ?? []),
+          } satisfies ExamReplay)
+        : undefined,
     );
     if (fresh) {
       items.forEach((it, i) =>
@@ -819,6 +860,13 @@ export function ExamPage() {
               {item.kind === 'tf' && <p className="mt-1 whitespace-pre-line text-sm">{item.d.intro}</p>}
               <div className="mt-2 space-y-2 text-sm">
                 <Solution item={item} answer={state.answers[item.id]} review result={results[k]} />
+                {results[k].points < item.points && (
+                  <ErrorReportButton
+                    itemId={item.id}
+                    topic={topicById(topicOfExamItem(item))?.title ?? CHAPTER_NAME[item.chapter]}
+                    area="Probeklausur"
+                  />
+                )}
               </div>
               <a href={practiceHref(item)} className="mt-1 inline-block py-2 text-sm underline">
                 Dazu üben →

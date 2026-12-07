@@ -153,7 +153,7 @@ export function SqlList({ mode = 'dml' }: { mode?: 'dml' | 'dql' }) {
                   href={`#/sql/${ex.id}`}
                   className="flex h-full flex-col rounded-card border border-line bg-surface p-4 no-underline hover:border-brand"
                 >
-                  <span className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  <span className="text-xs font-semibold text-muted">
                     {LEVEL_NAME[ex.level]} · {mode === 'dql' ? 'Abfrage' : 'Änderung'}
                     {d.done.includes(`sql:${ex.id}`) && <span className="ml-2 text-ok">✓ gelöst</span>}
                   </span>
