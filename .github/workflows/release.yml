@@ -30,4 +30,4 @@ jobs:
           - db-trainer-scorm12.zip: SCORM 1.2 für LMS (Fortschritt am Login, Ergebnis der Probeklausur)
           - collector.mjs: optionaler Sammelserver für die anonyme Lernstatistik (Node.js, keine Abhängigkeiten)
 
-          Branding und Aufgaben: Dozentenmodus (#/dozent) öffnen, config.json bzw. aufgaben.json erzeugen und neben index.html legen."
+          Branding und Aufgaben: config.json bzw. aufgaben.json bearbeiten und neben index.html legen. Anleitung: BRANDING.md."

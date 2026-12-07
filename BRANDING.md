@@ -1,11 +1,5 @@
 # Selbst hosten und branden – ohne Programmierung
 
-## 0. Am einfachsten: der Dozentenmodus
-
-Unter `#/dozent` (Link „Dozentenmodus“ in der Fußzeile) lassen sich `config.json` und `aufgaben.json`
-per Klick erzeugen, mit Live-Vorschau, Kontrastprüfung und Test der Inhalte. Die folgenden Abschnitte
-beschreiben, was dahinter steckt.
-
 ## 1. Paket herunterladen
 
 Unter **Releases** im Repository liegen fertige Pakete:
@@ -87,13 +81,13 @@ Neben `config.json` kann eine Datei `aufgaben.json` liegen. Sie ergänzt, ohne n
 | `textTasks` | Textaufgaben „Schema aus Text erkennen“ |
 
 Ein vollständiges Beispiel liegt als `aufgaben.beispiel.json` im Paket (zum Verwenden in `aufgaben.json`
-umbenennen). Fehlerhafte Einträge werden übersprungen und im Dozentenmodus gemeldet, der Rest läuft weiter.
+umbenennen). Fehlerhafte Einträge werden übersprungen, der Rest läuft weiter.
 Studierende können Übungsblätter zusätzlich als Datei unter „Praktikum“ laden.
 
 ## 4. Anonyme Lernstatistik (optional)
 
-Mit dem Sammelserver `collector.mjs` (Node.js 18+, eine Datei, keine Abhängigkeiten) sehen Lehrende im
-Dozentenmodus, wo Studierende Probleme haben, wo sie gut sind und wie schnell sie Aufgaben lösen:
+Mit dem Sammelserver `collector.mjs` (Node.js 18+, eine Datei, keine Abhängigkeiten) lassen sich
+anonyme Lernstatistiken sammeln:
 
 ```bash
 TOKEN=dein-passwort DATA_FILE=events.jsonl PORT=8787 node collector.mjs

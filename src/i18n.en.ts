@@ -31,8 +31,6 @@ export const en: Record<string, string> = {
   'Probeklausur starten': 'Start a practice exam',
   'richtige Wiederholungen': 'correct reviews',
   'Fußzeile': 'Footer',
-  'Dozentenmodus': 'Instructor mode',
-  'Aufgabe hinzufügen (für Lehrende)': 'Add a task (for instructors)',
   'Quellcode (MIT)': 'Source code (MIT)',
   'Software: MIT · Inhalte: CC BY-SA 4.0': 'Software: MIT · Content: CC BY-SA 4.0',
   'Design': 'Theme',

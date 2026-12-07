@@ -104,7 +104,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-4">
           <span>{t(config.license)}</span>
           <nav className="flex gap-4" aria-label={t('Fußzeile')}>
-            {config.footerLinks.map((l) => (
+            {config.footerLinks.filter((l) => !/^#\/(?:dozent|autor)(?:[/?#]|$)/.test(l.href)).map((l) => (
               <a key={l.href} href={l.href} className="inline-block py-2 underline">
                 {t(l.label)}
               </a>

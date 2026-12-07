@@ -1,5 +1,5 @@
 {
-  "_hinweis": "Beispiel für ein Aufgabenpaket. Zum Verwenden in aufgaben.json umbenennen und neben index.html legen. Alle Abschnitte sind optional. Fehlerhafte Einträge werden beim Laden übersprungen und im Dozentenmodus gemeldet. Anleitung: BRANDING.md, Abschnitt Aufgabenpaket.",
+  "_hinweis": "Beispiel für ein Aufgabenpaket. Zum Verwenden in aufgaben.json umbenennen und neben index.html legen. Alle Abschnitte sind optional. Fehlerhafte Einträge werden beim Laden übersprungen. Anleitung: BRANDING.md, Abschnitt Aufgabenpaket.",
   "chapters": [{ "id": "tx", "name": "Transaktionen" }],
   "topics": [
     { "id": "tx-acid", "chapter": "tx", "title": "ACID-Eigenschaften", "slides": "Atomicity, Consistency, Isolation, Durability" },

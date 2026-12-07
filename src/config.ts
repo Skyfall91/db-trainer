@@ -84,7 +84,6 @@ export const defaults: AppConfig = {
   footerLinks: [
     { label: 'Feedback', href: '#/feedback' },
     { label: 'QR-Code', href: '#/teilen' },
-    { label: 'Dozentenmodus', href: '#/dozent' },
     { label: 'Quellcode (MIT)', href: 'https://github.com/Skyfall91/db-trainer' },
   ],
   license: 'Software: MIT · Inhalte: CC BY-SA 4.0',

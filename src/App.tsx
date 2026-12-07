@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { config } from './config';
 import { Layout } from './components/Layout';
-import { AuthorPage } from './pages/AuthorPage';
 import { DdlExercisePage } from './pages/DdlExercisePage';
 import { DdlList } from './pages/DdlList';
 import { ErPage } from './pages/ErPage';
@@ -17,7 +16,6 @@ import { NfOverview, NfTrainerPage, NF_AREA_SLUG } from './pages/NfTrainerPage';
 import { Playground } from './pages/Playground';
 import { PraktikumPage } from './pages/PraktikumPage';
 import { SqlExercisePage } from './pages/SqlExercisePage';
-import { TeacherPage } from './pages/TeacherPage';
 import { TextTaskList, TextTaskPage } from './pages/TextTaskPage';
 import { SqlList } from './pages/SqlList';
 import { RandomPage } from './pages/RandomPage';
@@ -30,11 +28,21 @@ import { TransactionPage } from './pages/TransactionPage';
 import { MistakeTrainerPage } from './pages/MistakeTrainerPage';
 
 // Hash-Routing: funktioniert statisch ueberall, auch in iFrames und LMS-Paketen.
+function safeHash() {
+  const hash = location.hash || '#/';
+  const first = hash.replace(/^#/, '').split('/').filter(Boolean)[0]?.split('?')[0];
+  if (first === 'dozent' || first === 'autor') {
+    window.history.replaceState(null, '', `${location.pathname}${location.search}#/`);
+    return '#/';
+  }
+  return hash;
+}
+
 function useRoute() {
-  const [hash, setHash] = useState(location.hash || '#/');
+  const [hash, setHash] = useState(safeHash);
   useEffect(() => {
     const on = () => {
-      setHash(location.hash || '#/');
+      setHash(safeHash());
       window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', on);
@@ -75,10 +83,6 @@ function route(page?: string, id?: string, id2?: string): ReactNode {
       return id ? <TextTaskPage key={id} id={id} /> : <TextTaskList />;
     case 'praktikum':
       return <PraktikumPage key={id ?? 'liste'} id={id} />;
-    case 'dozent':
-      return <TeacherPage tab={id} />;
-    case 'autor':
-      return <AuthorPage />;
     case 'feedback':
       return <FeedbackPage />;
     case 'fehler':
@@ -109,8 +113,6 @@ const PAGE_TITLE: Record<string, string> = {
   lernen: 'Wissensfragen lernen',
   praktikum: 'Praktikum',
   textaufgaben: 'Textaufgaben',
-  dozent: 'Dozentenmodus',
-  autor: 'Aufgabe hinzufügen',
   feedback: 'Feedback',
   fehler: 'Fehlertrainer',
   teilen: 'QR-Code zum Teilen',
