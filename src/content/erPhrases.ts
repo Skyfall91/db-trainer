@@ -1,7 +1,7 @@
 // Beziehungs-Phrasen fuer ER- und Relationenmodell-Trainer.
 // Kardinalitaeten in Krähenfußnotation, gelesen wie in Skript 02:
 // "von der Mitte zur Entitaet": c12 = mit wie vielen E2 ist EINE Instanz von E1 verbunden.
-// Beispiele nach den Hoersaaluebungen aus Skript 02/03, Formulierungen eigenstaendig.
+// Eigenstaendig formulierte Beispiele mit unterschiedlichen Mindest- und Hoechstzahlen.
 
 export type Card = '01' | '11' | '0N' | '1N';
 
@@ -87,9 +87,9 @@ export const phrases: Phrase[] = [
   },
   {
     id: 'prof-raum',
-    text: 'Eine Professorin hat ihr Büro in mindestens einem Raum. In einem Raum können keine, eine oder mehrere Professorinnen ihr Büro haben.',
-    e1: E('Professorin', 'Prof_ID', 'Name', 'Professorinnen'),
-    verb: 'hat Büro in',
+    text: 'Eine Mitarbeiterin arbeitet in mindestens einem Raum. Ein Raum kann leer sein oder von mehreren Mitarbeiterinnen genutzt werden.',
+    e1: E('Mitarbeiterin', 'Personal_ID', 'Name', 'Mitarbeiterinnen'),
+    verb: 'arbeitet in',
     e2: E('Raum', 'Raum_Nr', 'Kapazitaet', 'Räume'),
     c12: '1N',
     c21: '0N',
@@ -193,6 +193,42 @@ export const phrases: Phrase[] = [
     c12: '0N',
     c21: '01',
     recursive: true,
+  },
+  {
+    id: 'maschine-steuergeraet',
+    text: 'Jede Verpackungsmaschine hat genau ein Steuergerät. Jedes Steuergerät ist genau einer Maschine zugeordnet.',
+    e1: E('Maschine', 'Maschinen_Nr', 'Modell', 'Maschinen'),
+    verb: 'wird gesteuert von',
+    e2: E('Steuergerät', 'Steuergeraet_Nr', 'Version', 'Steuergeräte'),
+    c12: '11',
+    c21: '11',
+  },
+  {
+    id: 'standort-zugangskarte',
+    text: 'Ein Betriebsstandort kann keine oder eine Zugangskarte besitzen. Jede ausgegebene Karte gehört genau zu einem Standort.',
+    e1: E('Standort', 'Standort_Nr', 'Adresse', 'Standorte'),
+    verb: 'verfügt über',
+    e2: E('Zugangskarte', 'Karten_Nr', 'Ausgabedatum', 'Zugangskarten'),
+    c12: '01',
+    c21: '11',
+  },
+  {
+    id: 'rezept-zutat',
+    text: 'Jedes Rezept enthält mindestens eine Zutat. Eine Zutat kann in keinem, einem oder mehreren Rezepten vorkommen.',
+    e1: E('Rezept', 'Rezept_Nr', 'Bezeichnung', 'Rezepte'),
+    verb: 'enthält',
+    e2: E('Zutat', 'Zutat_Nr', 'Name', 'Zutaten'),
+    c12: '1N',
+    c21: '0N',
+  },
+  {
+    id: 'zulieferer-komponente',
+    text: 'Jeder Zulieferer liefert mindestens eine Komponente. Eine Komponente kann noch keinem Zulieferer oder genau einem Zulieferer zugeordnet sein.',
+    e1: E('Zulieferer', 'Zulieferer_Nr', 'Name', 'Zulieferer'),
+    verb: 'liefert',
+    e2: E('Komponente', 'Komponenten_Nr', 'Bezeichnung', 'Komponenten'),
+    c12: '1N',
+    c21: '01',
   },
 ];
 

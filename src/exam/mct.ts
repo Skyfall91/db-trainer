@@ -274,6 +274,7 @@ export function nf2(r: Rnd, seen: string[] = []): Extract<MctItem, { kind: 'tf' 
     [{ lhs: [k1], rhs: [a] }, { lhs: [k2], rhs: [b] }, { lhs: [k1, k2], rhs: [c] }],
     [{ lhs: [k1], rhs: [a, b] }, { lhs: [k2], rhs: [c] }, { lhs: [k1, k2], rhs: [a, b, c] }],
     [{ lhs: [k2], rhs: [a] }, { lhs: [k1], rhs: [b] }, { lhs: [k1, k2], rhs: [c] }],
+    [{ lhs: [k1], rhs: [a, c] }, { lhs: [k2], rhs: [b] }, { lhs: [k1, k2], rhs: [a, b, c] }],
   ];
   const templateIndex = pickFresh(templates.map((_, i) => i), (i) => `nf2-template:${i}`, seen, r);
   const fds = shuffle(templates[templateIndex], r);
@@ -323,10 +324,16 @@ export function nf2(r: Rnd, seen: string[] = []): Extract<MctItem, { kind: 'tf' 
   };
 }
 
-export function nf3(r: Rnd): MctItem {
+export function nf3(r: Rnd, seen: string[] = []): MctItem {
   const nums = shuffle([11, 12, 13, 14, 15, 16, 17, 18, 19], r).slice(0, 5).map(spName);
   const [y, x, z, w, v] = nums;
-  const fds: Fd[] = [{ lhs: [x], rhs: [z] }, { lhs: [w], rhs: [v] }, { lhs: [y], rhs: [z, x, v, w] }];
+  const templates: ((vars: string[]) => Fd[])[] = [
+    ([key, a, b, c, d]) => [{ lhs: [a], rhs: [b] }, { lhs: [c], rhs: [d] }, { lhs: [key], rhs: [b, a, d, c] }],
+    ([key, a, b, c, d]) => [{ lhs: [a], rhs: [c] }, { lhs: [c], rhs: [d] }, { lhs: [key], rhs: [b, a, c, d] }],
+    ([key, a, b, c, d]) => [{ lhs: [a], rhs: [b] }, { lhs: [b], rhs: [c] }, { lhs: [c], rhs: [d] }, { lhs: [key], rhs: [a] }],
+  ];
+  const templateIndex = pickFresh(templates.map((_, i) => i), (i) => `nf3-template:${i}`, seen, r);
+  const fds = shuffle(templates[templateIndex]([y, x, z, w, v]), r);
   const all = [z, x, y, w, v];
   const pool: string[][] = [
     all,
@@ -358,8 +365,8 @@ export function nf3(r: Rnd): MctItem {
   });
   return {
     kind: 'tf',
-    id: `mct-nf3-${nums.join('')}`,
-    src: `nf:${nums.join('')}`,
+    id: `mct-nf3-${templateIndex}-${nums.join('')}`,
+    src: `nf3-template:${templateIndex}`,
     chapter: '05',
     points: 6,
     d: {
@@ -496,7 +503,7 @@ const MIX: { n30: number; make: (r: Rnd, seen: string[]) => MctItem }[] = [
   { n30: 3, make: (r, s) => erPick(r, true, s) },
   { n30: 3, make: (r, s) => specPick(r, s) },
   { n30: 3, make: (r, s) => nfPk(r, s) },
-  { n30: 2, make: (r) => nf3(r) },
+  { n30: 2, make: (r, s) => nf3(r, s) },
   { n30: 2, make: (r, s) => nf2(r, s) },
   { n30: 3, make: (r, s) => relPick(r, s) },
   { n30: 3, make: (r, s) => erRel(r, s) },

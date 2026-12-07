@@ -60,6 +60,9 @@ export const topics: Topic[] = [
   { id: '09-select', chapter: '09', title: 'SELECT: Spalten, Ausdrücke und Funktionen', slides: 'SELECT, DISTINCT, AS, arithmetische Ausdrücke, LENGTH, SUBSTR, EXTRACT, MONTHS_BETWEEN, NVL' },
   { id: '09-agg', chapter: '09', title: 'Aggregation, GROUP BY, HAVING und ORDER BY', slides: 'COUNT, SUM, AVG, MIN, MAX, GROUP BY, HAVING, ORDER BY' },
 
+  // 10 Weiterführende Datenbankthemen, freiwillig und außerhalb der Standard-Probeklausur
+  { id: '10-zusatzthemen', chapter: '10', title: 'PL/SQL, Trigger, Views und Indizes', slides: 'Programmblöcke, Parameter, Cursor, Trigger, Views, B-Bäume und Indizes' },
+
   // SQL-DML/DQL
   { id: 'sql-select', chapter: 'SQL', title: 'SELECT, WHERE, ORDER BY', slides: 'Projektion, Selektion, Sortierung, LIKE, NULL' },
   { id: 'sql-funktionen', chapter: 'SQL', title: 'Zeilen- und Datumsfunktionen', slides: 'NVL, UPPER, TO_DATE, TO_CHAR' },

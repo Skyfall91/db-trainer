@@ -902,5 +902,21 @@
    0
   ],
   "explanation": "Mit einem einzelnen Typ-Attribut lässt sich Überlappung nicht ausdrücken, Partitionierung erlaubt mehrere Subtyp-Zeilen zu einem Supertyp."
+ },
+ {
+  "id": "sw-seite-zusammengesetzter-schluessel",
+  "topicId": "03-schwach",
+  "chapter": "03",
+  "question": "Die Seiten eines Vorgangsordners werden einzeln gespeichert. Eine Seitennummer ist nur innerhalb ihres Ordners eindeutig. Wie wird der Schlüssel der Relation Seite gebildet?",
+  "options": [
+   "Nur aus Seitennummer; die Ordnernummer ist ein normales Attribut",
+   "Aus Ordner_ID und Seitennummer; Ordner_ID ist zugleich Fremdschlüssel zum Ordner",
+   "Aus dem Inhalt der Seite und dem Erstellungsdatum",
+   "Aus Ordner_ID allein; alle Seiten eines Ordners sind damit eindeutig"
+  ],
+  "correct": [
+   1
+  ],
+  "explanation": "Die Seitennummer identifiziert eine Seite nicht allein, sondern nur im zugehörigen Ordner. Der Primärschlüssel der schwachen Entität kombiniert deshalb Ordner_ID mit Seitennummer; Ordner_ID verweist zugleich auf den starken Entitätstyp Ordner."
  }
 ]

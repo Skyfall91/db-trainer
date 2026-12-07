@@ -1,7 +1,7 @@
 // Textaufgaben "Schema aus Text erkennen" (Klausurvorbereitung).
 // Aus einem Anforderungstext sollen Entitaeten, Beziehungen, Kardinalitaeten und
-// Schluessel erkannt und das Relationenschema abgeleitet werden. Die Beispiele
-// sind den Hoersaaluebungen der Skripte 01 bis 03 nachempfunden.
+// Schluessel erkannt und das Relationenschema abgeleitet werden. Die Szenarien
+// sind eigenstaendig formuliert und ueben unterschiedliche Modellierungsmuster.
 
 import type { Card } from './erPhrases';
 
@@ -51,7 +51,7 @@ export interface TextTask {
   source: string;
 }
 
-const SRC = 'Nach den Hörsaalübungen aus Skript 01–03 (Schaible/Bertelsmeier)';
+const SRC = 'Eigenständige Lernaufgabe';
 
 export const textTasks: TextTask[] = [
   {
@@ -77,21 +77,21 @@ export const textTasks: TextTask[] = [
   },
   {
     id: 'profs-raeume',
-    topicId: '03-schwach',
-    title: 'Büros und Büromaterial',
+    topicId: '02-kardinalitaet',
+    title: 'Arbeitsplätze und Arbeitsmittel',
     level: 2,
-    text: 'An der TH wollen wir abbilden, welche Professorinnen in welchen Räumen ihre Büros haben. Eine Professorin wird durch eine ID identifiziert. Sie hat ihr Büro in mindestens einem Raum, wobei in einem Raum keine, eine oder mehrere Professorinnen ihr Büro haben können. Ein Raum hat eine Raumnummer. In einem Raum befindet sich Büromaterial. In einem Raum können sich mehrere Büromaterialien befinden, ein Büromaterial befindet sich aber in genau einem Raum. Büromaterialien werden durch eine ID identifiziert.',
+    text: 'Ein Betrieb erfasst, in welchen Räumen seine Mitarbeitenden arbeiten. Jede Mitarbeiterin wird durch eine Personalnummer identifiziert und nutzt mindestens einen Raum. In einem Raum können keine, eine oder mehrere Mitarbeiterinnen arbeiten. Ein Raum hat eine Raumnummer. Ein Raum enthält keine, ein oder mehrere Arbeitsmittel. Jedes Arbeitsmittel hat eine Inventarnummer und gehört genau zu einem Raum.',
     entities: [
-      { name: 'Professorin', key: 'ID', attrs: [] },
-      { name: 'Raum', key: 'Raumnummer', attrs: [], keyNote: 'Die Raumnummer identifiziert den Raum.' },
-      { name: 'Büromaterial', key: 'ID', attrs: [] },
+      { name: 'Mitarbeiterin', key: 'Personalnummer', attrs: ['Name'] },
+      { name: 'Raum', key: 'Raumnummer', attrs: ['Standort'], keyNote: 'Die Raumnummer identifiziert den Raum.' },
+      { name: 'Arbeitsmittel', key: 'Inventarnummer', attrs: ['Bezeichnung'] },
     ],
-    distractors: ['TH', 'Büro', 'Professur'],
+    distractors: ['Arbeitsplatz', 'Inventar', 'Abteilung'],
     relationships: [
-      { e1: 'Professorin', e2: 'Raum', verb: 'hat Büro in', c12: '1N', c21: '0N', why: 'Mindestens ein Raum je Professorin (1,N); in einem Raum keine, eine oder mehrere Professorinnen (0,N). M:N.' },
-      { e1: 'Raum', e2: 'Büromaterial', verb: 'enthält', c12: '0N', c21: '11', why: 'Ein Raum kann mehrere Büromaterialien enthalten (0,N), ein Büromaterial befindet sich in genau einem Raum (1,1). 1:N, der Fremdschlüssel kommt später in Büromaterial.' },
+      { e1: 'Mitarbeiterin', e2: 'Raum', verb: 'arbeitet in', c12: '1N', c21: '0N', why: 'Jede Mitarbeiterin nutzt mindestens einen Raum (1,N). Ein Raum kann leer sein oder von mehreren Mitarbeiterinnen genutzt werden (0,N). Das ist M:N.' },
+      { e1: 'Raum', e2: 'Arbeitsmittel', verb: 'enthält', c12: '0N', c21: '11', why: 'Ein Raum kann keine, eine oder mehrere Arbeitsmittel enthalten (0,N). Jedes Arbeitsmittel gehört genau zu einem Raum (1,1). Der Fremdschlüssel steht auf der Seite Arbeitsmittel.' },
     ],
-    wrongRelationships: [{ e1: 'Professorin', e2: 'Büromaterial', verb: 'besitzt', why: 'Das Büromaterial gehört zum Raum, nicht direkt zur Professorin.' }],
+    wrongRelationships: [{ e1: 'Mitarbeiterin', e2: 'Arbeitsmittel', verb: 'nutzt', why: 'Im Text wird das Arbeitsmittel einem Raum zugeordnet, nicht direkt einer Mitarbeiterin.' }],
     source: SRC,
   },
   {
@@ -369,20 +369,20 @@ export const textTasks: TextTask[] = [
   {
     id: 'modul-pruefungen',
     topicId: '02-kardinalitaet',
-    title: 'Module, Dozenten und Prüfungen',
+    title: 'Schulungsmodule, Kursleitungen und Prüfungen',
     level: 2,
-    text: 'Ein Kursanbieter verwaltet Module mit Modulnummer. Jedes Modul wird von mindestens einem Dozenten gehalten. Ein Dozent hat eine Dozenten-ID und hält keine, ein oder mehrere Module. Zu einem Modul gibt es keine, eine oder mehrere Prüfungen. Eine Prüfung hat ein Datum, aber keine eigene Nummer, und gehört zu genau einem Modul.',
+    text: 'Ein Weiterbildungsanbieter verwaltet Schulungsmodule mit Modulnummer. Jedes Modul wird von mindestens einer Kursleitung betreut. Eine Kursleitung hat eine Personalnummer und betreut keine, ein oder mehrere Module. Zu einem Modul gibt es keine, eine oder mehrere Prüfungen. Eine Prüfung hat ein Datum und gehört genau zu einem Modul.',
     entities: [
-      { name: 'Dozent', key: 'Dozenten_ID', attrs: [] },
-      { name: 'Modul', key: 'Modulnummer', attrs: [] },
+      { name: 'Kursleitung', key: 'Personalnummer', attrs: [] },
+      { name: 'Schulungsmodul', key: 'Modulnummer', attrs: [] },
       { name: 'Prüfung', key: '', attrs: ['Datum'], keyNote: 'Die Nummer gilt nur im Zusammenhang mit dem übergeordneten Objekt oder fehlt im Text, daher wird ein künstlicher Schlüssel gebraucht.' },
     ],
-    distractors: ['Kursanbieter', 'Student', 'Note', 'Raum'],
+    distractors: ['Weiterbildungsanbieter', 'Teilnehmer', 'Note', 'Raum'],
     relationships: [
-      { e1: 'Dozent', e2: 'Modul', verb: 'hält', c12: '0N', c21: '1N', why: 'Ein Dozent hält keine, ein oder mehrere Module (0,N). Ein Modul wird von mindestens einem Dozenten gehalten (1,N). Das ist M:N.' },
-      { e1: 'Modul', e2: 'Prüfung', verb: 'hat', c12: '0N', c21: '11', why: 'Ein Modul hat keine, eine oder mehrere Prüfungen (0,N). Eine Prüfung gehört zu genau einem Modul (1,1). Das ist 1:N, der Fremdschlüssel kommt in Prüfung.' },
+      { e1: 'Kursleitung', e2: 'Schulungsmodul', verb: 'betreut', c12: '0N', c21: '1N', why: 'Eine Kursleitung kann keine, ein oder mehrere Module betreuen (0,N). Jedes Modul hat mindestens eine Kursleitung (1,N). Das ist M:N.' },
+      { e1: 'Schulungsmodul', e2: 'Prüfung', verb: 'umfasst', c12: '0N', c21: '11', why: 'Ein Modul kann noch keine, eine oder mehrere Prüfungen haben (0,N). Jede Prüfung gehört genau zu einem Modul (1,1). Der Fremdschlüssel steht in Prüfung.' },
     ],
-    wrongRelationships: [{ e1: 'Dozent', e2: 'Prüfung', verb: 'nimmt ab', why: 'Wer prüft, steht nicht im Text.' }],
+    wrongRelationships: [{ e1: 'Kursleitung', e2: 'Prüfung', verb: 'nimmt ab', why: 'Eine direkte Prüfungszuordnung zur Kursleitung ist im Text nicht beschrieben.' }],
     source: SRC,
   },
   {
@@ -402,6 +402,84 @@ export const textTasks: TextTask[] = [
       { e1: 'Gast', e2: 'Zimmer', verb: 'bucht', c12: '0N', c21: '0N', why: 'Ein Gast bucht keine, eine oder mehrere Zimmer (0,N). Ein Zimmer wird von keinem, einem oder mehreren Gästen gebucht (0,N). Das ist M:N.' },
     ],
     wrongRelationships: [{ e1: 'Hotel', e2: 'Gast', verb: 'beherbergt', why: 'Das Hotel hängt nur über das Zimmer mit dem Gast zusammen.' }],
+    source: SRC,
+  },
+  {
+    id: 'werkstatt-wartungsfaelle',
+    topicId: '02-elemente',
+    title: 'Werkstätten, Maschinen und Wartungsfälle',
+    level: 3,
+    text: 'Ein technischer Betrieb verwaltet Werkstätten mit Werkstattnummer und Maschinen mit Maschinennummer. Eine Werkstatt kann leer sein oder mehrere Maschinen betreuen; jede Maschine ist genau einer Werkstatt zugeordnet. Zu einer Maschine können noch keine, eine oder mehrere Wartungen erfasst sein. Jede Wartung betrifft genau eine Maschine und hat eine Fallnummer sowie ein Datum. Für eine Wartung werden mindestens ein Ersatzteil und die verwendete Menge notiert. Ein Ersatzteil kann in keinem, einem oder vielen Wartungsfällen vorkommen.',
+    entities: [
+      { name: 'Werkstatt', key: 'Werkstattnummer', attrs: ['Standort'] },
+      { name: 'Maschine', key: 'Maschinennummer', attrs: ['Typ'] },
+      { name: 'Wartung', key: 'Fallnummer', attrs: ['Datum'] },
+      { name: 'Ersatzteil', key: 'Teilenummer', attrs: ['Bezeichnung'] },
+    ],
+    distractors: ['Menge', 'Reparatur', 'Techniker'],
+    relationships: [
+      { e1: 'Werkstatt', e2: 'Maschine', verb: 'betreut', c12: '0N', c21: '11', why: 'Eine Werkstatt kann keine oder viele Maschinen betreuen (0,N); jede Maschine hat genau eine zuständige Werkstatt (1,1). Der Fremdschlüssel steht bei Maschine.' },
+      { e1: 'Maschine', e2: 'Wartung', verb: 'hat', c12: '0N', c21: '11', why: 'Zu einer Maschine können noch keine oder viele Wartungen erfasst sein (0,N). Jede Wartung gehört genau zu einer Maschine (1,1).' },
+      { e1: 'Wartung', e2: 'Ersatzteil', verb: 'verwendet', c12: '1N', c21: '0N', attrs: ['Menge'], why: 'Jede Wartung verwendet mindestens ein Ersatzteil (1,N); ein Ersatzteil kann unbenutzt bleiben oder in vielen Wartungen vorkommen (0,N). Die Menge gehört zur Zuordnung.' },
+    ],
+    wrongRelationships: [{ e1: 'Werkstatt', e2: 'Ersatzteil', verb: 'verwendet', why: 'Die Teile werden einer Wartung zugeordnet; eine direkte Zuordnung der Werkstatt ist nicht beschrieben.' }],
+    source: SRC,
+  },
+  {
+    id: 'veranstaltungsprogramm',
+    topicId: '02-kardinalitaet',
+    title: 'Veranstaltungsorte und Programm',
+    level: 2,
+    text: 'Eine Agentur verwaltet Veranstaltungsorte mit einer Ortsnummer. An einem Ort können noch keine, eine oder mehrere Veranstaltungen stattfinden; jede Veranstaltung findet genau an einem Ort statt und hat eine Veranstaltungsnummer. Eine Veranstaltung umfasst mindestens einen Programmpunkt. Derselbe Programmpunkt kann in keinem, einem oder mehreren Veranstaltungsprogrammen vorkommen. Für jeden Programmpunkt eines Programms wird eine Startzeit gespeichert.',
+    entities: [
+      { name: 'Veranstaltungsort', key: 'Ortsnummer', attrs: ['Bezeichnung'] },
+      { name: 'Veranstaltung', key: 'Veranstaltungsnummer', attrs: ['Datum'] },
+      { name: 'Programmpunkt', key: 'Punktnummer', attrs: ['Titel'] },
+    ],
+    distractors: ['Agentur', 'Programm', 'Startzeit'],
+    relationships: [
+      { e1: 'Veranstaltungsort', e2: 'Veranstaltung', verb: 'beherbergt', c12: '0N', c21: '11', why: 'Ein Ort kann frei sein oder viele Veranstaltungen aufnehmen (0,N). Jede Veranstaltung ist genau einem Ort zugeordnet (1,1).' },
+      { e1: 'Veranstaltung', e2: 'Programmpunkt', verb: 'umfasst', c12: '1N', c21: '0N', attrs: ['Startzeit'], why: 'Eine Veranstaltung hat mindestens einen Programmpunkt (1,N). Ein Programmpunkt kann in mehreren Veranstaltungen oder noch in keiner vorkommen (0,N). Die Startzeit hängt von der jeweiligen Zuordnung ab.' },
+    ],
+    wrongRelationships: [{ e1: 'Veranstaltungsort', e2: 'Programmpunkt', verb: 'plant', why: 'Der Programmpunkt ist Teil einer Veranstaltung; eine direkte Verbindung zum Ort wird nicht benötigt.' }],
+    source: SRC,
+  },
+  {
+    id: 'lager-regalzonen',
+    topicId: '02-elemente',
+    title: 'Lager, Regalzonen und Artikel',
+    level: 2,
+    text: 'Ein Warenbetrieb verwaltet Lager mit Lagernummern. Jedes Lager enthält mindestens eine Regalzone; jede Regalzone gehört genau zu einem Lager und hat eine Zonennummer. In einer Regalzone können keine, ein oder mehrere Artikel liegen. Ein Artikel kann in keiner, einer oder mehreren Regalzonen gelagert sein. Pro Artikel und Zone wird der dortige Bestand erfasst.',
+    entities: [
+      { name: 'Lager', key: 'Lagernummer', attrs: ['Ort'] },
+      { name: 'Regalzone', key: 'Zonennummer', attrs: ['Ebene'] },
+      { name: 'Artikel', key: 'Artikelnummer', attrs: ['Bezeichnung'] },
+    ],
+    distractors: ['Bestand', 'Warenbetrieb', 'Palette'],
+    relationships: [
+      { e1: 'Lager', e2: 'Regalzone', verb: 'enthält', c12: '1N', c21: '11', why: 'Jedes Lager hat mindestens eine Zone (1,N). Jede Regalzone gehört genau zu einem Lager (1,1), der Fremdschlüssel steht in Regalzone.' },
+      { e1: 'Regalzone', e2: 'Artikel', verb: 'lagert', c12: '0N', c21: '0N', attrs: ['Bestand'], why: 'Eine Zone kann leer sein oder viele Artikel lagern; ein Artikel kann an mehreren Orten liegen oder noch nicht eingelagert sein. Das ist M:N. Der Bestand gehört zur Kombination aus Artikel und Zone.' },
+    ],
+    wrongRelationships: [{ e1: 'Lager', e2: 'Artikel', verb: 'bestellt', why: 'Der Text beschreibt Lagerung in Regalzonen, aber keine Bestellung.' }],
+    source: SRC,
+  },
+  {
+    id: 'werk-sicherheitskarte',
+    topicId: '02-kardinalitaet',
+    title: 'Betriebsstandorte, Karten und Maschinen',
+    level: 2,
+    text: 'Ein Betrieb erfasst Standorte mit einer Standortnummer. Ein Standort kann eine Zugangskarte besitzen oder ohne Karte auskommen; jede ausgegebene Karte gehört genau zu einem Standort. Ein Standort kann keine, eine oder mehrere Maschinen beherbergen. Jede Maschine ist genau einem Standort zugeordnet und hat eine Maschinennummer.',
+    entities: [
+      { name: 'Standort', key: 'Standortnummer', attrs: ['Adresse'] },
+      { name: 'Zugangskarte', key: 'Kartennummer', attrs: ['Ausgabedatum'] },
+      { name: 'Maschine', key: 'Maschinennummer', attrs: ['Typ'] },
+    ],
+    distractors: ['Betrieb', 'Zugang', 'Raum'],
+    relationships: [
+      { e1: 'Standort', e2: 'Zugangskarte', verb: 'verfügt über', c12: '01', c21: '11', why: 'Ein Standort hat höchstens eine Karte und darf keine haben (0,1). Jede Karte gehört genau zu einem Standort (1,1). Der Fremdschlüssel muss eindeutig sein, darf aber NULL sein.' },
+      { e1: 'Standort', e2: 'Maschine', verb: 'beherbergt', c12: '0N', c21: '11', why: 'Ein Standort kann leer sein oder viele Maschinen haben (0,N). Jede Maschine gehört genau zu einem Standort (1,1), daher steht der Fremdschlüssel in Maschine und ist verpflichtend.' },
+    ],
+    wrongRelationships: [{ e1: 'Zugangskarte', e2: 'Maschine', verb: 'öffnet', why: 'Der Text ordnet die Karte dem Standort zu und beschreibt keine direkte Beziehung zu Maschinen.' }],
     source: SRC,
   },
 ];

@@ -376,4 +376,67 @@ INSERT INTO Film VALUES (4, 'Delta', 'Krimi', 100);`,
       },
     ],
   },
+  {
+    id: 'lagerbestand-werte',
+    code: `CREATE TABLE Lager (
+  Lager_ID INTEGER PRIMARY KEY,
+  Bezeichnung VARCHAR2(20) NOT NULL
+);
+
+CREATE TABLE Artikel (
+  Artikel_ID INTEGER PRIMARY KEY,
+  Name VARCHAR2(20) NOT NULL,
+  Einzelpreis INTEGER NOT NULL
+);
+
+CREATE TABLE Bestand (
+  Lager_ID INTEGER REFERENCES Lager (Lager_ID),
+  Artikel_ID INTEGER REFERENCES Artikel (Artikel_ID),
+  Menge INTEGER NOT NULL,
+  PRIMARY KEY (Lager_ID, Artikel_ID)
+);
+
+INSERT INTO Lager VALUES (1, 'Nord');
+INSERT INTO Lager VALUES (2, 'Sued');
+INSERT INTO Artikel VALUES (1, 'Filter', 3);
+INSERT INTO Artikel VALUES (2, 'Pumpe', 10);
+INSERT INTO Artikel VALUES (3, 'Ventil', 4);
+INSERT INTO Bestand VALUES (1, 1, 2);
+INSERT INTO Bestand VALUES (1, 2, 1);
+INSERT INTO Bestand VALUES (2, 1, 1);
+INSERT INTO Bestand VALUES (2, 3, 5);`,
+    statements: [
+      {
+        text: 'SELECT SUM(b.Menge * a.Einzelpreis) FROM Bestand b JOIN Artikel a ON b.Artikel_ID = a.Artikel_ID WHERE b.Lager_ID = 1; liefert 16.',
+        claim: 'value',
+        value: '16',
+        truth: true,
+        probe: 'SELECT SUM(b.Menge * a.Einzelpreis) FROM Bestand b JOIN Artikel a ON b.Artikel_ID = a.Artikel_ID WHERE b.Lager_ID = 1;',
+        why: 'Im Lager Nord liegen zwei Filter zu je 3 und eine Pumpe zu 10: 2 × 3 + 1 × 10 = 16.',
+      },
+      {
+        text: 'Der Bestandsschlüssel (Lager_ID, Artikel_ID) erlaubt denselben Artikel mehrfach im selben Lager.',
+        claim: 'ok',
+        truth: false,
+        probe: 'INSERT INTO Bestand VALUES (1, 1, 4);',
+        why: 'Die Kombination aus Lager_ID und Artikel_ID ist Primärschlüssel. Für dieselbe Kombination kann es nur eine Bestandszeile geben.',
+      },
+      {
+        text: 'SELECT SUM(b.Menge * a.Einzelpreis) FROM Bestand b JOIN Artikel a ON b.Artikel_ID = a.Artikel_ID WHERE b.Lager_ID = 2; liefert 23.',
+        claim: 'value',
+        value: '23',
+        truth: true,
+        probe: 'SELECT SUM(b.Menge * a.Einzelpreis) FROM Bestand b JOIN Artikel a ON b.Artikel_ID = a.Artikel_ID WHERE b.Lager_ID = 2;',
+        why: 'Sued enthält einen Filter für 3 und fünf Ventile für zusammen 20; der Lagerwert beträgt 23.',
+      },
+      {
+        text: 'Ein Lagerwert von 25 für Lager_ID 2 ist korrekt.',
+        claim: 'value',
+        value: '25',
+        truth: false,
+        probe: 'SELECT SUM(b.Menge * a.Einzelpreis) FROM Bestand b JOIN Artikel a ON b.Artikel_ID = a.Artikel_ID WHERE b.Lager_ID = 2;',
+        why: 'Das Ergebnis ist 23: ein Filter kostet 3 und fünf Ventile kosten zusammen 20.',
+      },
+    ],
+  },
 ];

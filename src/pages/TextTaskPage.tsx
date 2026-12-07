@@ -399,7 +399,7 @@ export function TextTaskList() {
       <h1 className="mt-2 text-3xl font-bold">Textaufgaben</h1>
       <p className="mt-2 max-w-2xl text-muted">
         Klausurvorbereitung: Aus einem Anforderungstext erkennst du Entitäten, Beziehungen, Kardinalitäten und Schlüssel und leitest das
-        Relationenschema ab. Die Texte sind den Hörsaalübungen der Vorlesung nachempfunden.
+        Relationenschema ab. Eigenständig formulierte Szenarien trainieren dieselben Modellierungsschritte mit unterschiedlichen Beziehungen.
       </p>
       <ul className="mt-6 grid gap-4 sm:grid-cols-2">
         {textTasks.map((t) => (

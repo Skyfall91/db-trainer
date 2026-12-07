@@ -72,11 +72,11 @@ const topicOfExamItem = (item: ExamItem): string => {
   return '';
 };
 
-const mctReplayAvoid = (values: string[]) => values.filter((x) => /^(ph:|tt:|sp:|nfpk-template:|nf2-template:|dd:|sq:)/.test(x));
+const mctReplayAvoid = (values: string[]) => values.filter((x) => /^(ph:|tt:|sp:|nfpk-template:|nf2-template:|nf3-template:|dd:|sq:)/.test(x));
 
 const btn = 'rounded-lg bg-brand px-4 py-2 font-semibold text-brand-contrast disabled:opacity-50';
 const btnGhost = 'rounded-lg border border-line bg-surface px-4 py-2 font-semibold';
-const allChapters = () => Object.keys(CHAPTER_NAME) as Chapter[];
+const allChapters = () => (Object.keys(CHAPTER_NAME) as Chapter[]).filter((chapter) => chapter !== '10');
 
 /* ======================= Start ======================= */
 
