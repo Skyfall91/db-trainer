@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMct, mctCounts, erPick, erRel, nf3, nfPk, relPick, specPick, type MctItem } from './mct';
+import { acidPick, buildMct, buildMct2, mctCounts, raPick, raResult, erPick, erRel, nf3, nfPk, relPick, specPick, type MctItem } from './mct';
 
 const rng = (seed: number) => {
   let a = seed >>> 0;
@@ -83,5 +83,29 @@ describe('MCT-Fragen', () => {
       const marks = it.d.options.map((o) => `${o.spec!.disjoint}${o.spec!.total}`);
       expect(new Set(marks).size).toBe(4);
     }
+  });
+
+  it('MCT 2: 30 Fragen, 45 Punkte, nur Stoff aus den Skripten 07 bis 09', () => {
+    for (const seed of seeds.slice(0, 40)) {
+      const items = buildMct2(rng(seed));
+      expect(items).toHaveLength(30);
+      expect(items.reduce((a, i) => a + i.points, 0)).toBe(45);
+      expect(new Set(items.map((i) => i.id)).size).toBe(30);
+      expect(new Set(items.map((i) => i.src)).size).toBe(30);
+      expect(new Set(items.map((i) => i.chapter))).toEqual(new Set(['SQL', '08', '09']));
+    }
+    for (const n of [20, 45]) {
+      const items = buildMct2(rng(3), [], n);
+      expect(items).toHaveLength(n);
+      expect(items.reduce((a, i) => a + i.points, 0)).toBe(Math.round(1.5 * n));
+    }
+  });
+  it('MCT 2: Auswahlfragen haben verschiedene Antworten und eine richtige', () => {
+    for (const s of seeds)
+      for (const it of [raPick(rng(s)), raResult(rng(s)), acidPick(rng(s))] as Extract<MctItem, { kind: 'pick' }>[]) {
+        expect(new Set(it.d.options.map((o) => JSON.stringify(o))).size, it.id).toBe(4);
+        expect(it.d.correct).toBeGreaterThanOrEqual(0);
+        expect(it.d.correct).toBeLessThan(4);
+      }
   });
 });

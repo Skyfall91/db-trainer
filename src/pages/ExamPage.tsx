@@ -31,7 +31,7 @@ import { runExercise } from '../sql/ddlGrading';
 import type { StatementResult } from '../sql/oracle';
 import { runSqlExercise } from '../sql/sqlGrading';
 import { useSql } from '../useSql';
-import { MctReview, PickInput, TfInput } from './MctItems';
+import { MctReview, PickInput, raText, TfInput } from './MctItems';
 import { YourAnswer } from './ExamReview';
 
 const SEEN_KEY = 'dbt:mct-seen';
@@ -58,11 +58,11 @@ const allChapters = () => Object.keys(CHAPTER_NAME) as Chapter[];
 /* ======================= Start ======================= */
 
 function Setup({ onStart }: { onStart: (s: ExamState) => void }) {
-  const [format, setFormat] = useState<'klausur' | 'mct'>('klausur');
+  const [format, setFormat] = useState<'klausur' | 'mct' | 'mct2'>('klausur');
   const [chapters, setChapters] = useState<Chapter[]>(allChapters);
   const [minutes, setMinutes] = useState(60);
   const [allowRun, setAllowRun] = useState(false);
-  const mct = format === 'mct';
+  const mct = format !== 'klausur';
   return (
     <section className="rounded-card border border-line bg-surface p-5">
       <h2 className="text-lg font-bold">Probeklausur zusammenstellen</h2>
@@ -76,7 +76,7 @@ function Setup({ onStart }: { onStart: (s: ExamState) => void }) {
           </span>
         </label>
         <label className="mt-2 flex items-start gap-2">
-          <input type="radio" className="mt-1" name="fmt" checked={mct} onChange={() => (setFormat('mct'), setMinutes(30))} />
+          <input type="radio" className="mt-1" name="fmt" checked={format === 'mct'} onChange={() => (setFormat('mct'), setMinutes(30))} />
           <span>
             MCT 1 (wie im ILIAS-Test)
             <span className="block text-sm text-muted">
@@ -85,12 +85,14 @@ function Setup({ onStart }: { onStart: (s: ExamState) => void }) {
             </span>
           </span>
         </label>
-        <label className="mt-2 flex items-start gap-2 opacity-60">
-          <input type="radio" className="mt-1" name="fmt" disabled />
+        <label className="mt-2 flex items-start gap-2">
+          <input type="radio" className="mt-1" name="fmt" checked={format === 'mct2'} onChange={() => (setFormat('mct2'), setMinutes(30))} />
           <span>
-            MCT 2
-            <span className="ml-2 rounded-full border border-line px-2 py-0.5 text-xs font-semibold text-muted">Coming soon</span>
-            <span className="block text-sm text-muted">Der zweite Test aus der Vorlesung folgt, sobald das Material da ist.</span>
+            MCT 2 (45 Punkte)
+            <span className="block text-sm text-muted">
+              Gleiches Format wie MCT 1 zu den Skripten 07 bis 09: SQL-Skripte mit DML, COMMIT, ROLLBACK und SELECT beurteilen, ACID und Isolation, Relationale Algebra. 30 Minuten = 30
+              Fragen = 45 Punkte.
+            </span>
           </span>
         </label>
       </fieldset>
@@ -146,9 +148,9 @@ function Setup({ onStart }: { onStart: (s: ExamState) => void }) {
         disabled={!mct && chapters.length === 0}
         onClick={() =>
           onStart({
-            ...(mct ? { format: 'mct' as const } : {}),
+            ...(format !== 'klausur' ? { format } : {}),
             avoid: loadSeen(),
-            chapters: mct ? (['02', '03', '04', '05', '06', 'SQL'] as Chapter[]) : chapters,
+            chapters: format === 'mct' ? ['02', '03', '04', '05', '06', 'SQL'] : format === 'mct2' ? ['SQL', '08', '09'] : chapters,
             minutes,
             allowRun: mct ? false : allowRun,
             seed: Math.floor(Math.random() * 2 ** 31),
@@ -518,6 +520,7 @@ export function ItemInput({ item, answer, set, allowRun }: { item: ExamItem; ans
 }
 
 export const itemTitle = (item: ExamItem) =>
+  ('title' in item && item.title) ||
   ({
     mc: 'Wissensfrage',
     er: 'Kardinalitäten bestimmen',
@@ -609,6 +612,7 @@ export function Solution({ item, answer, review, result }: { item: ExamItem; ans
 }
 
 const practiceHref = (item: ExamItem) =>
+  ('href' in item && item.href) ||
   ({ tt: `#/textaufgaben/${'t' in item ? item.t.id : ''}`, mc: '#/', er: '#/modellierung', spez: '#/modellierung', rel: '#/relationen', nf: `#/normalisierung/${'ex' in item ? item.ex.id : ''}`, ddl: `#/ddl/${'ex' in item ? item.ex.id : ''}`, sql: `#/sql/${'ex' in item ? item.ex.id : ''}`, pick: item.chapter === '04' ? '#/relationen' : '#/modellierung', tf: item.chapter === '05' ? '#/normalisierung' : item.chapter === '06' ? '#/ddl' : '#/relationen' })[
     item.kind
   ];
@@ -791,10 +795,10 @@ export function ExamPage() {
                 </span>
               </div>
               <p className="text-xs text-muted">
-                {CHAPTER_NAME[item.chapter]} · Thema: {topicById(topicOfItem(item.id) ?? '')?.title ?? '–'}
+                {CHAPTER_NAME[item.chapter]} · Thema: {topicById(('topicId' in item && item.topicId) || topicOfItem(item.id) || '')?.title ?? '–'}
               </p>
               {item.kind === 'mc' && <p className="mt-1 text-sm">{item.q.question}</p>}
-              {item.kind === 'pick' && <p className="mt-1 whitespace-pre-line text-sm">{item.d.scenario}</p>}
+              {item.kind === 'pick' && <p className="mt-1 whitespace-pre-line text-sm">{raText(item.d.scenario)}</p>}
               {item.kind === 'tf' && <p className="mt-1 whitespace-pre-line text-sm">{item.d.intro}</p>}
               <div className="mt-2 space-y-2 text-sm">
                 <Solution item={item} answer={state.answers[item.id]} review result={results[k]} />
@@ -816,7 +820,7 @@ export function ExamPage() {
   const ss = timed ? Math.max(0, Math.floor((left % 60000) / 1000)) : 0;
   const answered = items.filter((i) => state.answers[i.id] !== undefined && state.answers[i.id] !== '').length;
 
-  if (state.format === 'mct') {
+  if (state.format) {
     const cur = Math.min(step, items.length - 1);
     const item = items[cur];
     const isAnswered = (id: string) => state.answers[id] !== undefined;
@@ -824,7 +828,7 @@ export function ExamPage() {
       <>
         <div className="sticky top-0 z-10 -mx-4 mb-4 border-b border-line bg-bg/95 px-4 py-3 backdrop-blur">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="font-bold">MCT 1</span>
+            <span className="font-bold">{state.format === 'mct2' ? 'MCT 2' : 'MCT 1'}</span>
             <span className={`font-mono text-lg font-bold tabular-nums ${timed && left < 3 * 60000 ? 'text-bad' : ''}`} role="timer" aria-live="off">
               {timed ? `Es verbleiben noch ${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : 'ohne Zeitlimit'}
             </span>

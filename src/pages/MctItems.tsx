@@ -1,3 +1,4 @@
+import { DataTable } from '../components/DataTable';
 import { ErDiagram } from '../components/ErDiagram';
 import { RelationView } from '../components/RelationView';
 import { SpecDiagram } from '../components/SpecDiagram';
@@ -5,6 +6,9 @@ import type { Fig, MctItem } from '../exam/mct';
 
 type Pick = Extract<MctItem, { kind: 'pick' }>;
 type Tf = Extract<MctItem, { kind: 'tf' }>;
+
+/** Relationale Algebra: π_{...} und σ_{...} mit tiefgestelltem Index anzeigen */
+export const raText = (s: string) => s.split(/_\{([^}]*)\}/).map((part, i) => (i % 2 ? <sub key={i}>{part}</sub> : part));
 
 /** Bild einer Antwort oder Aufgabe: ER-Diagramm(e) und/oder Relationenschema */
 export function FigView({ fig, label }: { fig: Fig; label: string }) {
@@ -15,6 +19,13 @@ export function FigView({ fig, label }: { fig: Fig; label: string }) {
       ))}
       {fig.rel && <RelationView relations={fig.rel} />}
       {fig.spec && <SpecDiagram s={fig.spec} reveal label={label} />}
+      {fig.text && <span className={fig.mono ? 'block font-mono text-sm' : 'block'}>{raText(fig.text)}</span>}
+      {fig.table && (
+        <div className="overflow-x-auto">
+          <DataTable table={{ columns: fig.table.columns, rows: fig.table.rows, pk: [] }} caption={fig.table.caption} />
+          {!fig.table.rows.length && <p className="text-sm text-muted">keine Zeilen</p>}
+        </div>
+      )}
     </div>
   );
 }
@@ -23,7 +34,7 @@ export function PickInput({ item, value, onChange }: { item: Pick; value?: numbe
   const d = item.d;
   return (
     <div className="space-y-3">
-      <p className="whitespace-pre-line">{d.scenario}</p>
+      <p className="whitespace-pre-line">{raText(d.scenario)}</p>
       {d.stem && <FigView fig={d.stem} label="Aufgabe" />}
       {d.question && <p className="font-semibold">{d.question}</p>}
       <div role="radiogroup" aria-label="Antwortmöglichkeiten" className="space-y-2">
@@ -98,7 +109,7 @@ export function MctSolution({ item }: { item: Pick | Tf }) {
     return (
       <>
         <p>
-          Richtig ist Antwort {item.d.correct + 1}. <span className="text-muted">{item.d.why}</span>
+          Richtig ist Antwort {item.d.correct + 1}. <span className="text-muted">{raText(item.d.why)}</span>
         </p>
         <FigView fig={item.d.options[item.d.correct]} label="Lösung" />
       </>
@@ -126,10 +137,22 @@ export const Mark = ({ ok }: { ok: boolean }) => (
 
 /** Auswertung: die eigenen Kreuze wie im Test, daneben Haken oder Kreuz, ob es stimmte, darunter die Erklärung */
 export function MctReview({ item, answer }: { item: Pick | Tf; answer: unknown }) {
+  const stem = (
+    <>
+      {item.d.stem && <FigView fig={item.d.stem} label="Aufgabe" />}
+      {item.kind === 'tf' && item.d.code && (
+        <pre tabIndex={0} className="overflow-x-auto rounded-lg bg-bg p-3 font-mono text-sm leading-5">
+          {item.d.code}
+        </pre>
+      )}
+      {item.d.question && <p className="font-semibold">{item.d.question}</p>}
+    </>
+  );
   if (item.kind === 'pick') {
     const sel = (answer as number[] | undefined)?.[0];
     return (
       <div className="space-y-2">
+        {stem}
         {item.d.options.map((o, i) => {
           const mine = sel === i;
           const right = i === item.d.correct;
@@ -147,13 +170,14 @@ export function MctReview({ item, answer }: { item: Pick | Tf; answer: unknown }
           );
         })}
         {sel === undefined && <p className="text-bad">Keine Antwort gegeben.</p>}
-        <p className="text-muted">{item.d.why}</p>
+        <p className="text-muted">{raText(item.d.why)}</p>
       </div>
     );
   }
   const v = ((answer as { tf?: (boolean | null)[] } | undefined)?.tf ?? []) as (boolean | null)[];
   return (
-    <div className="overflow-x-auto">
+    <div className="space-y-2 overflow-x-auto">
+      {stem}
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="bg-bg text-left">
@@ -199,6 +223,7 @@ export function MctReview({ item, answer }: { item: Pick | Tf; answer: unknown }
           })}
         </tbody>
       </table>
+      {item.d.why && <p className="text-muted">{item.d.why}</p>}
     </div>
   );
 }

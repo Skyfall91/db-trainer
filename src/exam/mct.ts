@@ -11,7 +11,11 @@
 // Etwa 30 % der Fragen sind SQL (7 und 8), Kardinalitaeten (1 und 2) bleiben bei 5 von 30.
 // Alles wird aus den vorhandenen Inhalten erzeugt; die Wahrheit ist berechnet, nicht von Hand geraten.
 
-import { ddlReadings } from '../content/mctDdl';
+import { ACID_NAME, acidTasks, type AcidLetter } from '../content/transactions';
+import { distractors, evaluate, raTables, raTasks, showTask, type RaResult, type RaTask } from '../content/algebra';
+import { mcQuestions, type McQuestion } from '../content/mcQuestions';
+import { mct2Readings } from '../content/mct2Sql';
+import { ddlReadings, type DdlReading } from '../content/mctDdl';
 import { sqlReadings } from '../content/mctSql';
 import { relationText, relType, toRelations, validMappings, type Card, type Phrase, type Relation } from '../content/erPhrases';
 import { phrases, relPhrases } from '../content/erPhrases';
@@ -31,6 +35,10 @@ export interface Fig {
   er?: ErRel[];
   rel?: Relation[];
   spec?: Specialization;
+  /** reiner Antworttext; mono fuer Ausdruecke der Relationalen Algebra */
+  text?: string;
+  mono?: boolean;
+  table?: { caption: string; columns: string[]; rows: string[][] };
 }
 export interface PickData {
   scenario: string;
@@ -52,12 +60,23 @@ export interface TfData {
   code?: string;
   question: string;
   statements: TfStatement[];
+  /** eine gemeinsame Erklaerung, wenn die Aussagen keine eigene haben */
+  why?: string;
 }
 
 /** `src` benennt die Vorlage der Frage (z. B. "tt:profs-raeume"); damit werden Wiederholungen vermieden */
+interface MctBase {
+  id: string;
+  src: string;
+  points: number;
+  /** eigene Ueberschrift, Thema und Uebungsseite (MCT 2) */
+  title?: string;
+  topicId?: string;
+  href?: string;
+}
 export type MctItem =
-  | { kind: 'pick'; id: string; src: string; chapter: '02' | '03' | '04'; points: number; d: PickData }
-  | { kind: 'tf'; id: string; src: string; chapter: '02' | '04' | '05' | '06' | 'SQL'; points: number; d: TfData };
+  | (MctBase & { kind: 'pick'; chapter: '02' | '03' | '04' | '08' | '09' | 'SQL'; d: PickData })
+  | (MctBase & { kind: 'tf'; chapter: '02' | '04' | '05' | '06' | '08' | '09' | 'SQL'; d: TfData });
 
 /* ---------------- Zufall ---------------- */
 
@@ -376,8 +395,8 @@ export function ddlRead(r: Rnd, seen: string[] = []): MctItem {
 
 /* ---------------- SQL-DML/DQL: Skript lesen ---------------- */
 
-export function sqlRead(r: Rnd, seen: string[] = []): MctItem {
-  const d = pickFresh(sqlReadings, (x) => `sq:${x.id}`, seen, r);
+export function sqlRead(r: Rnd, seen: string[] = [], pool: DdlReading[] = sqlReadings): MctItem {
+  const d = pickFresh(pool, (x) => `sq:${x.id}`, seen, r);
   return {
     kind: 'tf',
     id: `mct-sql-${d.id}`,
@@ -425,7 +444,7 @@ export function specPick(r: Rnd, seen: string[] = []): MctItem {
  * Anteile der Fragetypen. Etwa 30 % sind SQL (DDL lesen, DML/DQL lesen), Kardinalitaeten (Kraehenfuss) bleiben bei 5 Fragen.
  * Bei 30 Fragen sind das 9 SQL-Fragen (30 %) und 5 Kardinalitaetsfragen, dazu alle Kapitel in der Reihenfolge der Skripte.
  */
-const MIX: { n30: number; make: (r: Rnd, seen: string[]) => MctItem }[] = [
+const MIX: Mix[] = [
   { n30: 2, make: (r, s) => erPick(r, false, s) },
   { n30: 3, make: (r, s) => erPick(r, true, s) },
   { n30: 3, make: (r, s) => specPick(r, s) },
@@ -437,14 +456,142 @@ const MIX: { n30: number; make: (r: Rnd, seen: string[]) => MctItem }[] = [
   { n30: 7, make: (r, s) => sqlRead(r, s) },
 ];
 
-/** Anzahl Fragen je Typ: bei 30 Fragen genau n30, sonst anteilig (Groesster-Rest-Verfahren), ab 9 Fragen jeder Typ mindestens einmal */
-export function mctCounts(n: number): number[] {
-  const raw = MIX.map((m) => (m.n30 * n) / 30);
+/* ---------------- MCT 2: Relationale Algebra, ACID, Wissensfragen ---------------- */
+
+const raStem = (t: RaTask): Fig => {
+  const tab = raTables[t.table];
+  return { table: { caption: `Tabelle ${tab.name}`, columns: tab.columns, rows: tab.rows.map((x) => x.map(String)) } };
+};
+const resultFig = (x: RaResult): Fig => ({ table: { caption: 'Ergebnis', columns: x.columns, rows: x.rows.map((row) => row.map(String)) } });
+const raMeta = { chapter: '09', points: 1, topicId: '09-ra', href: '#/algebra' } as const;
+
+/** Anfrage in Worten, vier Ausdruecke zur Wahl */
+export function raPick(r: Rnd, seen: string[] = []): MctItem {
+  const t = pickFresh(raTasks, (x) => `ra:${x.id}`, seen, r);
+  const opts = [t, ...shuffle(distractors(t), r).slice(0, 3)];
+  const order = shuffle(opts.map((_, i) => i), r);
+  return {
+    ...raMeta,
+    kind: 'pick',
+    id: `mct-ra-${t.id}`,
+    src: `ra:${t.id}`,
+    title: 'Relationale Algebra: Ausdruck wählen',
+    d: {
+      scenario: `Gesucht ist: ${t.text}`,
+      stem: raStem(t),
+      question: 'Welcher Ausdruck der Relationalen Algebra passt?',
+      options: order.map((i) => ({ text: showTask(opts[i]), mono: true })),
+      correct: order.indexOf(0),
+      why: `Richtig ist ${showTask(t)}.`,
+    },
+  };
+}
+
+/** verschiedene falsche Ergebnistabellen zu einer Aufgabe */
+function wrongResults(t: RaTask, r: Rnd): RaResult[] {
+  const used = new Set([JSON.stringify(evaluate(t))]);
+  const out: RaResult[] = [];
+  for (const k of shuffle(distractors(t), r)) {
+    const res = evaluate(k);
+    const key = JSON.stringify(res);
+    if (!used.has(key)) (used.add(key), out.push(res));
+  }
+  return out;
+}
+
+/** Ausdruck gegeben, vier Ergebnistabellen zur Wahl */
+export function raResult(r: Rnd, seen: string[] = []): MctItem {
+  const usable = raTasks.filter((t) => wrongResults(t, () => 0).length >= 3);
+  const t = pickFresh(usable, (x) => `ra:${x.id}`, seen, r);
+  const opts = [evaluate(t), ...wrongResults(t, r).slice(0, 3)];
+  const order = shuffle(opts.map((_, i) => i), r);
+  return {
+    ...raMeta,
+    kind: 'pick',
+    id: `mct-raerg-${t.id}`,
+    src: `ra:${t.id}`,
+    title: 'Relationale Algebra: Ergebnis wählen',
+    d: {
+      scenario: `Gegeben ist der Ausdruck ${showTask(t)}`,
+      stem: raStem(t),
+      question: 'Welches Ergebnis liefert dieser Ausdruck?',
+      options: order.map((i) => resultFig(opts[i])),
+      correct: order.indexOf(0),
+      why: `σ wählt Zeilen aus, π wählt (und benennt) Spalten. Der Ausdruck bedeutet: ${t.text}`,
+    },
+  };
+}
+
+export function acidPick(r: Rnd, seen: string[] = []): MctItem {
+  const t = pickFresh(acidTasks, (x) => `ac:${x.id}`, seen, r);
+  const letters = Object.keys(ACID_NAME) as AcidLetter[];
+  return {
+    kind: 'pick',
+    id: `mct-acid-${t.id}`,
+    src: `ac:${t.id}`,
+    chapter: '08',
+    points: 1,
+    title: 'ACID-Eigenschaft zuordnen',
+    topicId: '08-acid',
+    href: '#/transaktionen',
+    d: {
+      scenario: t.scenario,
+      question: 'Welche ACID-Eigenschaft ist hier vor allem angesprochen?',
+      options: letters.map((l) => ({ text: ACID_NAME[l] })),
+      correct: letters.indexOf(t.answer),
+      why: t.why,
+    },
+  };
+}
+
+/** Wissensfrage im Testformat: Einfachauswahl als Auswahlfrage, Mehrfachauswahl als richtig/falsch-Tabelle */
+export function knowledge(r: Rnd, seen: string[], filter: (q: McQuestion) => boolean): MctItem {
+  const q = pickFresh(mcQuestions.filter(filter), (x) => `mc:${x.id}`, seen, r);
+  const order = shuffle(q.options.map((_, i) => i), r);
+  const base = {
+    id: `mct-mc-${q.id}`,
+    src: `mc:${q.id}`,
+    chapter: q.chapter as '08' | '09' | 'SQL',
+    title: 'Wissensfrage',
+    topicId: q.topicId,
+    href: `#/lernen/${q.topicId}`,
+  };
+  if (q.multi)
+    return {
+      ...base,
+      kind: 'tf',
+      points: 2,
+      d: { intro: q.question, question: '', statements: order.map((i) => ({ text: q.options[i], truth: q.correct.includes(i), why: '' })), why: q.explanation },
+    };
+  return {
+    ...base,
+    kind: 'pick',
+    points: 1,
+    d: { scenario: q.question, question: '', options: order.map((i) => ({ text: q.options[i] })), correct: order.indexOf(q.correct[0]), why: q.explanation },
+  };
+}
+
+type Mix = { n30: number; make: (r: Rnd, seen: string[]) => MctItem };
+
+/** MCT 2: Skripte 07 (DML, Transaktionen), 08 (ACID) und 09 (SQL-DQL 1 mit Relationaler Algebra) */
+const MIX2: Mix[] = [
+  { n30: 10, make: (r, s) => ({ ...sqlRead(r, s, [...sqlReadings, ...mct2Readings]), title: 'SQL-Skript beurteilen', href: '#/dml' }) },
+  { n30: 3, make: (r, s) => knowledge(r, s, (q) => q.topicId === 'sql-dml') },
+  { n30: 2, make: (r, s) => acidPick(r, s) },
+  { n30: 4, make: (r, s) => knowledge(r, s, (q) => q.chapter === '08') },
+  { n30: 4, make: (r, s) => raPick(r, s) },
+  { n30: 3, make: (r, s) => raResult(r, s) },
+  { n30: 4, make: (r, s) => knowledge(r, s, (q) => q.chapter === '09') },
+];
+
+/** Anzahl Fragen je Typ: bei 30 Fragen genau n30, sonst anteilig (Groesster-Rest-Verfahren), jeder Typ mindestens einmal, wenn die Anzahl reicht */
+export function mctCounts(n: number, mix: Mix[] = MIX): number[] {
+  const raw = mix.map((m) => (m.n30 * n) / 30);
   const c = raw.map((x) => Math.floor(x + 1e-9));
   let rest = n - c.reduce((a, b) => a + b, 0);
   const order = raw.map((x, i) => [x - Math.floor(x + 1e-9), i]).sort((a, b) => b[0] - a[0]);
   for (let k = 0; rest > 0; k = (k + 1) % order.length, rest--) c[order[k][1]]++;
-  if (n >= MIX.length)
+  if (n >= mix.length)
     for (let i = 0; i < c.length; i++)
       if (c[i] === 0) {
         const big = c.indexOf(Math.max(...c));
@@ -454,20 +601,18 @@ export function mctCounts(n: number): number[] {
   return c;
 }
 
-/** Ein MCT mit `count` Fragen (eine pro Minute), eine Frage pro Seite, nach Skripten sortiert */
-export function buildMct(r: Rnd, avoid: string[] = [], count = 30): MctItem[] {
+/** Fragen erzeugen, nach Skripten sortieren und auf die Gesamtpunktzahl bringen */
+function assemble(r: Rnd, avoid: string[], count: number, mix: Mix[], chapterOrder: string[], total: number): MctItem[] {
   const seen = [...avoid];
   const out: MctItem[] = [];
-  mctCounts(count).forEach((n, t) => {
-    for (let i = 0; i < n; i++) out.push(MIX[t].make(r, seen));
+  mctCounts(count, mix).forEach((n, t) => {
+    for (let i = 0; i < n; i++) out.push(mix[t].make(r, seen));
   });
-  // Reihenfolge wie im Skript (02, 03, 04, 05, 06, SQL), innerhalb eines Kapitels gemischt
-  const byCh = (it: MctItem) => it.chapter;
-  const chapters = [...new Set(out.map(byCh))].sort();
-  const ordered = chapters.flatMap((ch) => shuffle(out.filter((it) => byCh(it) === ch), r));
-  // Gesamtpunktzahl: zwei Punkte pro Frage (30 Minuten = 30 Fragen = 60 Punkte), Rest auf die Tabellenfragen verteilt
+  // Reihenfolge wie in den Skripten, innerhalb eines Kapitels gemischt
+  const ordered = chapterOrder.flatMap((ch) => shuffle(out.filter((it) => it.chapter === ch), r));
+  // Rest der Gesamtpunktzahl auf die Tabellenfragen verteilen
   const flex = ordered.filter((it) => it.kind === 'tf');
-  let diff = 2 * count - ordered.reduce((a, it) => a + it.points, 0);
+  let diff = total - ordered.reduce((a, it) => a + it.points, 0);
   for (let k = 0, guard = 0; diff !== 0 && flex.length && guard < 2000; k = (k + 1) % flex.length, guard++) {
     const step = diff > 0 ? 1 : -1;
     if (flex[k].points + step < 2) continue;
@@ -481,3 +626,9 @@ export function buildMct(r: Rnd, avoid: string[] = [], count = 30): MctItem[] {
     return k === 1 ? it : { ...it, id: `${it.id}-${k}` };
   });
 }
+
+/** MCT 1 mit `count` Fragen (eine pro Minute) und zwei Punkten je Frage (30 Fragen = 60 Punkte) */
+export const buildMct = (r: Rnd, avoid: string[] = [], count = 30): MctItem[] => assemble(r, avoid, count, MIX, ['02', '03', '04', '05', '06', 'SQL'], 2 * count);
+
+/** MCT 2 mit `count` Fragen und anderthalb Punkten je Frage (30 Fragen = 45 Punkte) */
+export const buildMct2 = (r: Rnd, avoid: string[] = [], count = 30): MctItem[] => assemble(r, avoid, count, MIX2, ['SQL', '08', '09'], Math.round(1.5 * count));

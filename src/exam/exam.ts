@@ -16,7 +16,7 @@ import type { DepKind, NfExercise } from '../content/types';
 import { gradeFds, gradeHighest, gradeOneNf } from '../logic/nfGrading';
 import { correctKey, gradeCardinalities, gradeEntities, gradeRelationships, type CardAnswers } from '../logic/textTaskLogic';
 import { runExercise } from '../sql/ddlGrading';
-import { buildMct, type MctItem } from './mct';
+import { buildMct, buildMct2, type MctItem } from './mct';
 import { runSqlExercise } from '../sql/sqlGrading';
 
 export type ExamItem =
@@ -55,7 +55,7 @@ export type Answer =
 
 export interface ExamConfig {
   /** 'mct': Auswahlfragen wie im ILIAS-Test (eine Frage pro Minute), eine Frage pro Seite */
-  format?: 'mct';
+  format?: 'mct' | 'mct2';
   /** MCT: zuletzt benutzte Vorlagen (aelteste zuerst), damit Fragen nicht staendig wiederkommen */
   avoid?: string[];
   chapters: Chapter[];
@@ -110,7 +110,7 @@ function fresh<T>(list: T[], n: number, r: () => number, key: (t: T) => string, 
 
 export function buildExam(cfg: ExamConfig): ExamItem[] {
   const r = rng(cfg.seed);
-  if (cfg.format === 'mct') return buildMct(r, cfg.avoid, cfg.minutes > 0 ? cfg.minutes : 30);
+  if (cfg.format) return (cfg.format === 'mct2' ? buildMct2 : buildMct)(r, cfg.avoid, cfg.minutes > 0 ? cfg.minutes : 30);
   const f = (cfg.minutes || 60) / 60; // 0 = ohne Zeitlimit, Umfang wie bei 60 Minuten
   const n = (base: number) => Math.max(1, Math.round(base * f));
   const has = (c: Chapter) => cfg.chapters.includes(c);
