@@ -99,3 +99,57 @@ body {
     min-height: 2.75rem;
   }
 }
+
+/* Kurze Rueckmeldung fuer Bedienelemente, ohne die Anordnung zu veraendern. */
+:where(button, [role='button']) {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: 160ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+:where(button:not(:disabled), [role='button']:not([aria-disabled='true'])) {
+  cursor: pointer;
+}
+
+a:not(.no-underline) {
+  text-underline-offset: 0.18em;
+  text-decoration-thickness: 1px;
+  transition-property: color, text-decoration-color;
+  transition-duration: 170ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+a:not(.no-underline):not(.underline) {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+}
+
+a:not(.no-underline):hover,
+a:not(.no-underline):focus-visible {
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 9px rgba(22, 32, 46, 0.14);
+  }
+}
+
+:where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):active {
+  transform: translateY(0) scale(0.99);
+  box-shadow: 0 1px 3px rgba(22, 32, 46, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(button, [role='button'], a:not(.no-underline)) {
+    transition-duration: 0.01ms;
+  }
+
+  :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):hover,
+  :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):active {
+    transform: none;
+    box-shadow: none;
+  }
+}
