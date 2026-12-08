@@ -7,7 +7,7 @@
   "logo": "",
   "favicon": "",
   "header": "hell",
-  "theme": "neutral",
+  "theme": "auto",
   "themeSwitcher": false,
   "colors": {
     "brand": "#174a5b",

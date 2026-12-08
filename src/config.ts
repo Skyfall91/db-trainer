@@ -73,7 +73,7 @@ export const defaults: AppConfig = {
   favicon: '',
   logo: '',
   institution: '',
-  theme: 'neutral',
+  theme: 'auto',
   language: 'de',
   languageSwitcher: true,
   themeSwitcher: false,

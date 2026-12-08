@@ -23,6 +23,7 @@
 
 :root,
 [data-theme="neutral"] {
+  color-scheme: light;
   --brand: #1d4e89;
   --brand-contrast: #ffffff;
   --accent: #c2410c;
@@ -44,6 +45,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --brand: #85d6ca;
   --brand-contrast: #0b1320;
   --accent: #4fd1c5;
@@ -109,8 +111,8 @@ body {
   a.no-underline.rounded-card
 ) {
   transition-property: color, background-color, border-color, box-shadow, transform;
-  transition-duration: 160ms;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-duration: 240ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :where(
@@ -128,8 +130,8 @@ a[class~='hover:underline'] {
   text-underline-offset: 0.18em;
   text-decoration-thickness: 1px;
   transition-property: color, text-decoration-color;
-  transition-duration: 170ms;
-  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  transition-duration: 220ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 a:not(.no-underline):not(.rounded-lg):not(.rounded-full):not(.rounded-card):not(.underline),
@@ -148,7 +150,7 @@ a:not(.no-underline):not(.rounded-lg):not(.rounded-full):not(.rounded-card):acti
 }
 
 header a.no-underline.flex {
-  transition: opacity 160ms ease;
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 header a.no-underline.flex:hover {
@@ -163,8 +165,8 @@ header a.no-underline.flex:hover {
     a.rounded-full,
     a.no-underline.rounded-card
   ):hover {
-    transform: translateY(-1px);
-    box-shadow: 0 3px 9px rgba(22, 32, 46, 0.14);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(22, 32, 46, 0.14);
   }
 
   :where(
@@ -194,20 +196,19 @@ header a.no-underline.flex:hover {
   a.rounded-full,
   a.no-underline.rounded-card
 ):active {
-  transform: translateY(0) scale(0.99);
-  box-shadow: 0 1px 3px rgba(22, 32, 46, 0.12);
+  box-shadow: 0 2px 8px rgba(22, 32, 46, 0.12);
 }
 
 :where(input:not([type='checkbox']):not([type='radio']), select, textarea) {
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition: border-color 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 :where(input[type='checkbox'], input[type='radio']) {
-  transition: accent-color 160ms ease, transform 160ms ease;
+  transition: accent-color 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 summary {
-  transition: color 160ms ease;
+  transition: color 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

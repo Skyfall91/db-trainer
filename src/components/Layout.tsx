@@ -46,54 +46,58 @@ export function Layout({ children }: { children: ReactNode }) {
         <ConsentBanner />
       </div>
       <header className={`print:hidden ${light ? 'border-b border-line bg-surface text-ink' : 'bg-brand text-brand-contrast'}`}>
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-3">
-          <a href="#/" className="flex items-center gap-3 no-underline">
-            {config.logo && <img src={assetUrl(config.logo)} alt={config.institution} className="h-10" />}
-            <span className={`whitespace-nowrap text-xl font-bold ${fg}`}>{config.appName}</span>
+        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-3 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-4 md:gap-y-1">
+          <a href="#/" className="flex min-w-0 items-center gap-2 no-underline md:gap-3">
+            {config.logo && <img src={assetUrl(config.logo)} alt={config.institution || config.appName} className="h-8 max-w-20 shrink-0 object-contain md:h-10 md:max-w-none" />}
+            <span className={`min-w-0 truncate text-lg font-bold md:text-xl ${fg}`}>{config.appName}</span>
           </a>
-          <nav aria-label={t('Hauptnavigation')} className="ml-auto flex gap-2 text-sm font-semibold">
-            <a href="#/fehler" className={fg + ' inline-block px-2 py-2.5 no-underline hover:underline'}>
+          <nav aria-label={t('Hauptnavigation')} className="flex min-w-0 flex-wrap gap-x-1 text-sm font-semibold md:gap-x-2">
+            <a href="#/fehler" className={fg + ' inline-block whitespace-nowrap px-2 py-2 no-underline hover:underline'}>
               {t('Fehler üben')}{mistakeCount > 0 ? ' (' + mistakeCount + ')' : ''}
             </a>
-            <a href="#/fortschritt" className={`${fg} inline-block px-2 py-2.5 no-underline hover:underline`}>
+            <a href="#/fortschritt" className={`${fg} inline-block whitespace-nowrap px-2 py-2 no-underline hover:underline`}>
               {t('Fortschritt')}
             </a>
-            <a href="#/pruefung" className={`${fg} inline-block px-2 py-2.5 no-underline hover:underline`}>
+            <a href="#/pruefung" className={`${fg} inline-block whitespace-nowrap px-2 py-2 no-underline hover:underline`}>
               {t('Probeklausur')}
             </a>
           </nav>
-          {config.languageSwitcher && (
-            <label className="flex items-center gap-2 text-sm">
-              <span className="sr-only">{t('Sprache')}</span>
-              <select
-                className={`min-h-9 rounded border bg-transparent px-2 py-1 ${light ? 'border-line text-ink' : 'border-white/40 text-brand-contrast'}`}
-                value={getLang()}
-                onChange={(e) => setLang(e.target.value as Lang)}
-                aria-label={t('Sprache')}
-              >
-                {LANGS.map((l) => (
-                  <option key={l} value={l} className="text-black">
-                    {l === 'de' ? 'Deutsch' : 'English'}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {config.themeSwitcher && (
-            <label className="flex items-center gap-2 text-sm">
-              <span className="sr-only sm:not-sr-only">{t('Design')}</span>
-              <select
-                className={`min-h-9 rounded border bg-transparent px-2 py-1 ${light ? 'border-line text-ink' : 'border-white/40 text-brand-contrast'}`}
-                defaultValue={currentTheme()}
-                onChange={(e) => applyTheme(e.target.value, true)}
-              >
-                {themes.map((th) => (
-                  <option key={th} value={th} className="text-black">
-                    {tl(THEME_LABEL[th])}
-                  </option>
-                ))}
-              </select>
-            </label>
+          {(config.languageSwitcher || config.themeSwitcher) && (
+            <div className="flex w-full flex-wrap items-center gap-2 md:w-auto md:justify-end">
+              {config.languageSwitcher && (
+                <label className="flex items-center gap-2 text-sm">
+                  <span className="sr-only md:not-sr-only">{t('Sprache')}</span>
+                  <select
+                    className={`min-h-10 max-w-full rounded border bg-transparent px-2 py-1 ${light ? 'border-line text-ink' : 'border-white/40 text-brand-contrast'}`}
+                    value={getLang()}
+                    onChange={(e) => setLang(e.target.value as Lang)}
+                    aria-label={t('Sprache')}
+                  >
+                    {LANGS.map((l) => (
+                      <option key={l} value={l} className="text-black">
+                        {l === 'de' ? 'Deutsch' : 'English'}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {config.themeSwitcher && (
+                <label className="flex items-center gap-2 text-sm">
+                  <span className="sr-only md:not-sr-only">{t('Design')}</span>
+                  <select
+                    className={`min-h-10 max-w-full rounded border bg-transparent px-2 py-1 ${light ? 'border-line text-ink' : 'border-white/40 text-brand-contrast'}`}
+                    defaultValue={currentTheme()}
+                    onChange={(e) => applyTheme(e.target.value, true)}
+                  >
+                    {themes.map((th) => (
+                      <option key={th} value={th} className="text-black">
+                        {tl(THEME_LABEL[th])}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
           )}
         </div>
       </header>
@@ -101,11 +105,11 @@ export function Layout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <footer className="border-t border-line bg-surface text-sm text-muted print:hidden">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-4">
-          <span>{t(config.license)}</span>
-          <nav className="flex gap-4" aria-label={t('Fußzeile')}>
+        <div className="mx-auto flex max-w-5xl flex-col items-start gap-2 px-4 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <span className="max-w-full break-words">{t(config.license)}</span>
+          <nav className="flex max-w-full flex-wrap gap-x-4 gap-y-1" aria-label={t('Fußzeile')}>
             {config.footerLinks.filter((l) => !/^#\/(?:dozent|autor)(?:[/?#]|$)/.test(l.href)).map((l) => (
-              <a key={l.href} href={l.href} className="inline-block py-2 underline">
+              <a key={l.href} href={l.href} className="inline-block max-w-full break-words py-2 underline">
                 {t(l.label)}
               </a>
             ))}

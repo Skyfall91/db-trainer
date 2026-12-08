@@ -38,6 +38,7 @@ export function applyTheme(name = currentTheme(), remember = false) {
   const resolved = name === 'auto' ? (prefersDark() ? 'dark' : 'neutral') : name;
   const root = document.documentElement;
   root.dataset.theme = resolved;
+  root.style.colorScheme = resolved === 'dark' ? 'dark' : 'light';
 
   // Eigene Markenfarben gelten im hellen Design; im dunklen bleiben die Dunkel-Tokens lesbar
   const vars: [string, string | undefined][] = [
@@ -76,7 +77,13 @@ export function applyBranding() {
     document.head.appendChild(css);
   }
   try {
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme());
+    const preference = window.matchMedia('(prefers-color-scheme: dark)');
+    const updateTheme = () => applyTheme();
+    if (typeof preference.addEventListener === 'function') preference.addEventListener('change', updateTheme);
+    else {
+      const legacyPreference = preference as unknown as { addListener?: (listener: () => void) => void };
+      legacyPreference.addListener?.(updateTheme);
+    }
   } catch {
     /* aeltere Browser */
   }
