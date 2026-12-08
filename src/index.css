@@ -100,18 +100,31 @@ body {
   }
 }
 
-/* Kurze Rueckmeldung fuer Bedienelemente, ohne die Anordnung zu veraendern. */
-:where(button, [role='button']) {
+/* Kleine Rueckmeldungen fuer Links und Bedienelemente, ohne Layoutverschiebung. */
+:where(
+  button,
+  [role='button'],
+  a.rounded-lg,
+  a.rounded-full,
+  a.no-underline.rounded-card
+) {
   transition-property: color, background-color, border-color, box-shadow, transform;
   transition-duration: 160ms;
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-:where(button:not(:disabled), [role='button']:not([aria-disabled='true'])) {
+:where(
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  a.rounded-lg,
+  a.rounded-full,
+  a.no-underline.rounded-card
+) {
   cursor: pointer;
 }
 
-a:not(.no-underline) {
+a:not(.no-underline):not(.rounded-lg):not(.rounded-full):not(.rounded-card),
+a[class~='hover:underline'] {
   text-underline-offset: 0.18em;
   text-decoration-thickness: 1px;
   transition-property: color, text-decoration-color;
@@ -119,36 +132,119 @@ a:not(.no-underline) {
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-a:not(.no-underline):not(.underline) {
+a:not(.no-underline):not(.rounded-lg):not(.rounded-full):not(.rounded-card):not(.underline),
+a[class~='hover:underline'] {
   text-decoration-line: underline;
   text-decoration-color: transparent;
 }
 
-a:not(.no-underline):hover,
-a:not(.no-underline):focus-visible {
+a:not(.no-underline):not(.rounded-lg):not(.rounded-full):not(.rounded-card):hover,
+a:not(.no-underline):not(.rounded-lg):not(.rounded-full):not(.rounded-card):focus-visible,
+a[class~='hover:underline']:hover,
+a[class~='hover:underline']:focus-visible,
+a:not(.no-underline):not(.rounded-lg):not(.rounded-full):not(.rounded-card):active {
   text-decoration-line: underline;
   text-decoration-color: currentColor;
 }
 
+header a.no-underline.flex {
+  transition: opacity 160ms ease;
+}
+
+header a.no-underline.flex:hover {
+  opacity: 0.9;
+}
+
 @media (hover: hover) and (pointer: fine) {
-  :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):hover {
+  :where(
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    a.rounded-lg,
+    a.rounded-full,
+    a.no-underline.rounded-card
+  ):hover {
     transform: translateY(-1px);
     box-shadow: 0 3px 9px rgba(22, 32, 46, 0.14);
   }
+
+  :where(
+    a:not(.no-underline):not(.rounded-lg):not(.rounded-full):not(.rounded-card),
+    a[class~='hover:underline']
+  ):hover {
+    color: var(--accent);
+  }
+
+  :where(input:not([type='checkbox']):not([type='radio']), select, textarea):not(:disabled):hover {
+    border-color: var(--accent);
+  }
+
+  :where(input[type='checkbox'], input[type='radio']):not(:disabled):hover {
+    transform: scale(1.05);
+  }
+
+  summary:hover {
+    color: var(--accent);
+  }
 }
 
-:where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):active {
+:where(
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  a.rounded-lg,
+  a.rounded-full,
+  a.no-underline.rounded-card
+):active {
   transform: translateY(0) scale(0.99);
   box-shadow: 0 1px 3px rgba(22, 32, 46, 0.12);
 }
 
+:where(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+:where(input[type='checkbox'], input[type='radio']) {
+  transition: accent-color 160ms ease, transform 160ms ease;
+}
+
+summary {
+  transition: color 160ms ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  :where(button, [role='button'], a:not(.no-underline)) {
+  :where(
+    button,
+    [role='button'],
+    a:not(.no-underline),
+    a.rounded-lg,
+    a.rounded-full,
+    a.no-underline.rounded-card,
+    input,
+    select,
+    textarea,
+    summary,
+    header a.no-underline.flex
+  ) {
     transition-duration: 0.01ms;
   }
 
-  :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):hover,
-  :where(button:not(:disabled), [role='button']:not([aria-disabled='true'])):active {
+  :where(
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    a.rounded-lg,
+    a.rounded-full,
+    a.no-underline.rounded-card,
+    input[type='checkbox'],
+    input[type='radio']
+  ):hover,
+  :where(
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    a.rounded-lg,
+    a.rounded-full,
+    a.no-underline.rounded-card,
+    input[type='checkbox'],
+    input[type='radio']
+  ):active {
     transform: none;
     box-shadow: none;
   }
