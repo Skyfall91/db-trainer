@@ -5,8 +5,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { Session } from '../sql/session';
 import { ddlReadings, type DdlReading } from './mctDdl';
 import { sqlReadings } from './mctSql';
+import { mct2Readings } from './mct2Sql';
 
-const all: DdlReading[] = [...ddlReadings, ...sqlReadings];
+const all: DdlReading[] = [...ddlReadings, ...sqlReadings, ...mct2Readings];
 
 let SQL: SqlJsStatic;
 beforeAll(async () => {
