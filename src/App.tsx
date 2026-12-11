@@ -69,7 +69,9 @@ function route(page?: string, id?: string, id2?: string): ReactNode {
     case 'relationen':
       return <RelPage />;
     case 'pruefung':
-      return <ExamPage />;
+      return <ExamPage key="neu" />;
+    case 'klausur':
+      return <ExamPage key={id} archiveId={id} />;
     case 'dml':
       if (id === 'fehler') return <DmlErrorPage />;
       if (id === 'gemischt') return <DmlMixPage />;
@@ -109,6 +111,7 @@ const PAGE_TITLE: Record<string, string> = {
   modellierung: 'Modellierung',
   relationen: 'Relationenmodell',
   pruefung: 'Prüfungsmodus',
+  klausur: 'Vergangene Klausur',
   fortschritt: 'Fortschritt',
   lernen: 'Wissensfragen lernen',
   praktikum: 'Praktikum',

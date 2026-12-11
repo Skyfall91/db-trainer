@@ -1,3 +1,6 @@
+import { archiveExam, loadArchive } from '../examArchive';
+import { PastExams } from '../components/PastExams';
+import { AiPrompt } from '../components/AiPrompt';
 import { useEffect, useMemo, useState } from 'react';
 import { DataTable } from '../components/DataTable';
 import { ErrorReportButton } from '../components/ErrorReportButton';
@@ -672,12 +675,14 @@ function useNow(active: boolean) {
   return now;
 }
 
-export function ExamPage() {
-  const [state, setState] = useState<ExamState | null>(() => loadExam());
+export function ExamPage({ archiveId }: { archiveId?: string }) {
+  const [archived] = useState(() => loadArchive().find((a) => a.id === archiveId));
+  const [state, setState] = useState<ExamState | null>(() => (archiveId ? (archived?.state ?? null) : loadExam()));
   const [confirm, setConfirm] = useState(false);
   const [step, setStep] = useState(0);
   const { SQL } = useSql();
-  const items = useMemo(() => (state ? buildExam(state) : []), [state?.seed, state?.chapters.join(), state?.minutes, state?.format, state?.avoid?.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const built = useMemo(() => (state ? buildExam(state) : []), [state?.seed, state?.chapters.join(), state?.minutes, state?.format, state?.avoid?.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const items = useMemo(() => (archived ? built.filter((i) => archived.results[i.id]) : built), [built, archived]);
   const running = !!state && !state.submittedAt;
   const now = useNow(running);
   const timed = !!state && state.minutes > 0;
@@ -697,17 +702,18 @@ export function ExamPage() {
   }, [running, left <= 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const results = useMemo(
-    () => (state?.submittedAt ? items.map((i) => gradeItem(i, state.answers[i.id], SQL)) : []),
+    () => (!state?.submittedAt ? [] : items.map((i) => archived?.results[i.id] ?? gradeItem(i, state.answers[i.id], SQL))),
     [state?.submittedAt, items, SQL], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   // Ergebnis an die Lernplattform melden (nur im SCORM-Paket aktiv), sobald SQL bewertet werden konnte
   useEffect(() => {
     const needsDatabase = items.some((item) => item.kind === 'ddl' || item.kind === 'sql');
-    if (!state?.submittedAt || !results.length || (needsDatabase && !SQL)) return;
+    if (archiveId || !state?.submittedAt || !results.length || (needsDatabase && !SQL)) return;
     const max = items.reduce((s, i) => s + i.points, 0);
     const got = results.reduce((s, r) => s + r.points, 0);
     reportScore(max ? (100 * got) / max : 0);
+    archiveExam({ id: `${state.seed}-${state.startedAt}`, state, results: Object.fromEntries(items.map((it, i) => [it.id, results[i]])) });
     // Ins Fortschrittsverzeichnis eintragen (einmalig je Klausur)
     const k: ExamAttempt['k'] = {};
     items.forEach((it, i) => {
@@ -762,6 +768,16 @@ export function ExamPage() {
     }
   }, [state?.submittedAt, SQL, results]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  if (archiveId && !state)
+    return (
+      <p>
+        Diese Klausur ist nicht mehr gespeichert.{' '}
+        <a href="#/pruefung" className="underline">
+          Zum Prüfungsmodus
+        </a>
+      </p>
+    );
+
   if (!state)
     return (
       <>
@@ -776,6 +792,7 @@ export function ExamPage() {
         <div className="mt-6 max-w-2xl">
           <Setup onStart={update} />
         </div>
+        <PastExams />
       </>
     );
 
@@ -844,9 +861,11 @@ export function ExamPage() {
           </ul>
         </section>
 
+        {results.some((r, k) => r.points < items[k].points) && <AiPrompt />}
+
         <section className="mt-6 space-y-4">
           {items.map((item, k) => (
-            <article key={item.id} className="rounded-card border border-line bg-surface p-5">
+            <article key={item.id} data-wrong={results[k]?.points < item.points || undefined} className="rounded-card border border-line bg-surface p-5">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="font-bold">
                   {k + 1}. {itemTitle(item)}
@@ -877,9 +896,15 @@ export function ExamPage() {
             </article>
           ))}
         </section>
-        <button className={`${btn} mt-6`} onClick={() => update(null)}>
+        {archiveId ? (
+          <a href="#/pruefung" className={`${btn} mt-6 inline-block no-underline`}>
+            Zurück zum Prüfungsmodus
+          </a>
+        ) : (
+          <button className={`${btn} mt-6`} onClick={() => update(null)}>
           Neue Probeklausur
         </button>
+        )}
       </>
     );
   }

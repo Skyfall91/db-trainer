@@ -1,3 +1,4 @@
+import { clearArchive, loadArchive, removeArchived } from '../examArchive';
 import { config } from '../config';
 import { t } from '../i18n';
 import { useRef, useState } from 'react';
@@ -342,6 +343,11 @@ export function ProgressPage() {
                       <td className="py-1 pr-3 text-right">{percentOf(e).toFixed(0)} %</td>
                       <td className="py-1 pr-3">{passed(e) ? '✓ bestanden' : '✗ nicht bestanden'}</td>
                       <td className="py-1 whitespace-nowrap">
+                        {loadArchive().some((a) => a.id === e.id) && (
+                          <a href={`#/klausur/${e.id}`} className="mr-3 underline">
+                            Ansehen
+                          </a>
+                        )}
                         {confirmExam === e.id ? (
                           <>
                             <button
@@ -351,6 +357,7 @@ export function ProgressPage() {
                                 const cur = loadExam();
                                 if (cur && `${cur.seed}-${cur.startedAt}` === e.id) saveExam(null);
                                 deleteExam(e.id);
+                                removeArchived(e.id);
                                 setConfirmExam('');
                               }}
                             >
@@ -551,6 +558,7 @@ export function ProgressPage() {
                 className="rounded-lg border border-bad px-3 py-1 font-semibold text-bad"
                 onClick={() => {
                   resetProgress();
+                  clearArchive();
                   setConfirmReset(false);
                   setMsg('Fortschritt zurückgesetzt.');
                 }}
