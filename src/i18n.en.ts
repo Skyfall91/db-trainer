@@ -187,4 +187,5 @@ export const en: Record<string, string> = {
   '„Direkt absenden“ speichert deinen Text ohne Namen und ohne Kennung auf dem Server des Projekts. Schreibe bitte keine persönlichen Daten hinein.': '“Send directly” stores your text without a name and without an identifier on the project’s server. Please do not write any personal data in it.',
   'Danke, dein Feedback ist angekommen.': 'Thank you, your feedback has arrived.',
   'Das Senden hat nicht geklappt. Du kannst den Text kopieren und im Kursforum posten.': 'Sending failed. You can copy the text and post it in the course forum.',
+  'Nach oben': 'Back to top',
 };

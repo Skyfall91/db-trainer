@@ -1,3 +1,4 @@
+import { ToTop } from './ToTop';
 import type { ReactNode } from 'react';
 import { assetUrl, config } from '../config';
 import { ConsentBanner } from './ConsentBanner';
@@ -116,6 +117,7 @@ export function Layout({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </footer>
+      <ToTop />
     </div>
   );
 }
