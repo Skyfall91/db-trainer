@@ -250,3 +250,25 @@ summary {
     box-shadow: none;
   }
 }
+
+/* Squircle-Ecken. Browser ohne corner-shape behalten die normalen runden Ecken.
+   Ein Squircle wirkt bei gleichem Radius eckiger, darum sind die Radien dort größer. */
+@supports (corner-shape: squircle) {
+  *,
+  ::before,
+  ::after {
+    corner-shape: squircle;
+  }
+  .rounded-sm {
+    border-radius: 0.45rem;
+  }
+  .rounded {
+    border-radius: 0.5rem;
+  }
+  .rounded-lg {
+    border-radius: 0.9rem;
+  }
+  .rounded-card {
+    border-radius: calc(var(--radius) * 1.8);
+  }
+}
