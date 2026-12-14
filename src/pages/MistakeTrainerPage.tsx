@@ -8,6 +8,7 @@ import { deleteMistake, openMistakes, recordMistakeReview, useProgress, type Exa
 import { practiceHref, topicHref } from '../progressCatalog';
 import { useSql } from '../useSql';
 import { ItemInput, itemTitle, Solution } from './ExamPage';
+import { GuidedPracticeSteps } from '../components/GuidedPracticeSteps';
 import { t } from '../i18n';
 
 const btn = 'rounded-lg bg-brand px-4 py-2 font-semibold text-brand-contrast disabled:opacity-50';
@@ -136,6 +137,7 @@ export function MistakeTrainerPage({ topicId }: { topicId?: string }) {
           {position + 1} von {queue.length} · {topicLabel(mistake)} · {itemTitle(currentItem)}
         </p>
         <section className="mt-4 rounded-card border border-line bg-surface p-5">
+          {(currentItem.kind === 'pick' || currentItem.kind === 'tf') && <GuidedPracticeSteps key={currentItem.id} item={currentItem} />}
           <fieldset disabled={!!result}>
             <ItemInput item={currentItem} answer={answer} set={setAnswer} allowRun={current.allowRun} />
           </fieldset>

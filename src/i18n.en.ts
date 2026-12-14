@@ -81,6 +81,7 @@ export const en: Record<string, string> = {
   'Skript 08': 'Script 08',
   'ACID-Eigenschaften zuordnen, Abläufe mit Lost Update, Dirty Read und Phantom erkennen und die Crash Recovery mit REDO und UNDO durchspielen.': 'Match ACID properties, spot lost update, dirty read and phantom problems in schedules, and work through crash recovery with REDO and UNDO.',
   'Zufallsmodus': 'Random mode',
+  'Alle Aufgaben gemischt üben oder MCT 1 und MCT 2 gezielt trainieren. Schrittweise Denkhilfen gibt es im Übungsmodus.': 'Practise all tasks mixed or focus on MCT 1 or MCT 2. Step-by-step hints are available in practice mode.',
   'SQL-DML': 'SQL DML',
   'Übung 6': 'Exercise 6',
   'INSERT, UPDATE, DELETE, Fehler in Skripten erkennen und Constraints prüfen auf der Marktplatz-Datenbank.': 'INSERT, UPDATE, DELETE, spot errors in scripts and test constraints on the marketplace database.',

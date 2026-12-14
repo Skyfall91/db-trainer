@@ -3,19 +3,32 @@ import { useMemo, useRef, useState } from 'react';
 import { track } from '../analytics';
 import { CHAPTER_NAME } from '../content/mcQuestions';
 import { buildPool, difficultyOf, gradeItem, LEVEL_NAME, pickRandom, type Answer, type ExamItem, type ItemResult, type Level } from '../exam/exam';
+import { buildMct, buildMct2 } from '../exam/mct';
 import { markDone, recordItem } from '../progress';
 import { topicOfItem } from '../progressCatalog';
 import { ErrorReportButton } from '../components/ErrorReportButton';
 import { useSql } from '../useSql';
 import { ItemInput, itemTitle, Solution } from './ExamPage';
+import { GuidedPracticeSteps } from '../components/GuidedPracticeSteps';
 
 const btn = 'rounded-lg bg-brand px-4 py-2 font-semibold text-brand-contrast disabled:opacity-50';
 const btnGhost = 'rounded-lg border border-line bg-surface px-4 py-2 font-semibold';
 const LEVELS: Level[] = [1, 2, 3];
+type PracticeScope = 'all' | 'mct1' | 'mct2';
+const scopes: { id: PracticeScope; label: string }[] = [
+  { id: 'all', label: 'Alle Aufgaben' },
+  { id: 'mct1', label: 'MCT 1' },
+  { id: 'mct2', label: 'MCT 2' },
+];
 
 export function RandomPage() {
   const { SQL } = useSql();
-  const pool = useMemo(buildPool, []);
+  const pool = useMemo(() => [
+    ...buildPool(),
+    ...buildMct(Math.random, [], 30).map((item) => ({ ...item, id: `mct1:${item.id}` })),
+    ...buildMct2(Math.random, [], 30).map((item) => ({ ...item, id: `mct2:${item.id}` })),
+  ], []);
+  const [scope, setScope] = useState<PracticeScope>('all');
   const [levels, setLevels] = useState<Level[]>([1, 2, 3]);
   const [programming, setProgramming] = useState(true);
   const history = useRef<string[]>(loadSeen());
@@ -25,8 +38,9 @@ export function RandomPage() {
   const [result, setResult] = useState<ItemResult | null>(null);
   const [stats, setStats] = useState({ n: 0, right: 0, points: 0, max: 0, streak: 0, best: 0 });
 
-  const draw = (lv = levels, prog = programming) => {
-    const next = pickRandom(pool, { levels: lv, programming: prog }, history.current);
+  const draw = (lv = levels, prog = programming, selectedScope = scope) => {
+    const scopedPool = selectedScope === 'all' ? pool : pool.filter((candidate) => candidate.id.startsWith(`${selectedScope}:`));
+    const next = pickRandom(scopedPool, { levels: lv, programming: prog }, history.current);
     if (next) (history.current.push(next.id), touchSeen(next.id));
     setItem(next);
     setAnswer(undefined);
@@ -81,10 +95,29 @@ export function RandomPage() {
       </a>
       <h1 className="mt-2 text-3xl font-bold">Zufallsmodus</h1>
       <p className="mt-2 max-w-2xl text-muted">
-        Alle Aufgabenarten bunt gemischt, von leicht bis schwer: Wissensfragen, Kardinalitäten, Spezialisierung,
-        Relationenmodell, Normalisierung, Textaufgaben, SQL-DDL und SQL-Abfragen. Nach jeder Aufgabe siehst du sofort die
-        Lösung.
+        Übe alle Aufgaben bunt gemischt oder wähle gezielt MCT 1 beziehungsweise MCT 2. Bei MCT-Aufgaben kannst du dir
+        Denkschritte einzeln anzeigen lassen; in der Probeklausur bleiben diese Hilfen aus.
       </p>
+
+      <fieldset className="mt-4">
+        <legend className="text-sm font-semibold">Übungsbereich</legend>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {scopes.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={scope === option.id}
+              onClick={() => {
+                setScope(option.id);
+                draw(levels, programming, option.id);
+              }}
+              className={`rounded-lg border px-3 py-2 text-sm font-semibold ${scope === option.id ? 'border-brand bg-brand text-brand-contrast' : 'border-line bg-surface'}`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
 
       <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Schwierigkeit">
         <span className="text-sm text-muted">Schwierigkeit:</span>
@@ -121,6 +154,7 @@ export function RandomPage() {
             {'☆'.repeat(3 - lvl)}
           </p>
           <h2 className="mt-1 text-lg font-bold">{itemTitle(item)}</h2>
+          {(item.kind === 'pick' || item.kind === 'tf') && <GuidedPracticeSteps key={item.id} item={item} />}
           <div className="mt-3">
             <fieldset disabled={!!result}>
               <ItemInput key={item.id} item={item} answer={answer} set={setAnswer} allowRun />

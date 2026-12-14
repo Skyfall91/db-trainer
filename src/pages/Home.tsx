@@ -82,7 +82,7 @@ const modules: Module[] = [
   {
     title: L('Zufallsmodus'),
     script: L('alle Kapitel'),
-    text: L('Alle Aufgaben und Fragen bunt gemischt, von leicht bis schwer, mit sofortiger Lösung.'),
+    text: L('Alle Aufgaben gemischt üben oder MCT 1 und MCT 2 gezielt trainieren. Schrittweise Denkhilfen gibt es im Übungsmodus.'),
     href: '#/zufall',
   },
   {
