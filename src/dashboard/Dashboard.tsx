@@ -183,7 +183,7 @@ export function Dashboard() {
   const th = (key: typeof sort.key, label: string) => (
     <th scope="col" className="px-2 py-2 text-right">
       <button
-        className="font-semibold underline-offset-2 hover:underline"
+        className="font-semibold underline-offset-2 desktop-hover-underline"
         aria-label={`Nach ${label} sortieren`}
         onClick={() => setSort((s) => ({ key, dir: s.key === key ? (-s.dir as 1 | -1) : 1 }))}
       >
@@ -403,7 +403,7 @@ export function Dashboard() {
                     <Fragment key={i.id}>
                       <tr className="border-b border-line align-top">
                         <td className="px-2 py-2">
-                          <button className="text-left underline-offset-2 hover:underline" onClick={() => setOpen(open === i.id ? null : i.id)} aria-expanded={open === i.id}>
+                          <button className="text-left underline-offset-2 desktop-hover-underline" onClick={() => setOpen(open === i.id ? null : i.id)} aria-expanded={open === i.id}>
                             {itemTitle(i.id)}
                           </button>
                           <span className="block text-xs text-muted">

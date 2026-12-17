@@ -136,18 +136,14 @@ canvas {
     padding-top: max(0.75rem, env(safe-area-inset-top));
   }
 
-  .mobile-bottom-nav {
-    position: fixed;
-    z-index: 30;
-    inset-inline: 0;
-    bottom: 0;
+  .mobile-quick-nav {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 0.125rem;
-    padding: 0.35rem max(0.25rem, env(safe-area-inset-right)) max(0.35rem, env(safe-area-inset-bottom)) max(0.25rem, env(safe-area-inset-left));
-    border-top: 1px solid var(--line);
+    padding: 0.35rem max(0.25rem, env(safe-area-inset-right)) 0.35rem max(0.25rem, env(safe-area-inset-left));
+    border-bottom: 1px solid var(--line);
     background: var(--surface);
-    box-shadow: 0 -6px 20px rgb(22 32 46 / 0.08);
   }
 
   .mobile-nav-link {
@@ -178,10 +174,6 @@ canvas {
 }
 
 @media (max-height: 480px) and (orientation: landscape) {
-  .mobile-bottom-nav {
-    display: none;
-  }
-
   .primary-nav {
     display: flex;
   }
@@ -211,7 +203,8 @@ canvas {
 }
 
 a:not(.no-underline):not(.rounded-lg):not(.rounded-full):not(.rounded-card),
-a[class~='hover:underline'] {
+.desktop-hover-underline,
+.primary-nav-link {
   text-underline-offset: 0.18em;
   text-decoration-thickness: 1px;
   transition-property: color, text-decoration-color;
@@ -220,15 +213,14 @@ a[class~='hover:underline'] {
 }
 
 a:not(.no-underline):not(.rounded-lg):not(.rounded-full):not(.rounded-card):not(.underline),
-a[class~='hover:underline'] {
+.desktop-hover-underline {
   text-decoration-line: underline;
   text-decoration-color: transparent;
 }
 
-a:not(.no-underline):not(.rounded-lg):not(.rounded-full):not(.rounded-card):hover,
 a:not(.no-underline):not(.rounded-lg):not(.rounded-full):not(.rounded-card):focus-visible,
-a[class~='hover:underline']:hover,
-a[class~='hover:underline']:focus-visible,
+.desktop-hover-underline:focus-visible,
+.primary-nav-link:focus-visible,
 a:not(.no-underline):not(.rounded-lg):not(.rounded-full):not(.rounded-card):active {
   text-decoration-line: underline;
   text-decoration-color: currentColor;
@@ -238,11 +230,22 @@ header a.no-underline.flex {
   transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-header a.no-underline.flex:hover {
-  opacity: 0.9;
-}
-
 @media (hover: hover) and (pointer: fine) {
+  a:not(.no-underline):not(.rounded-lg):not(.rounded-full):not(.rounded-card):hover,
+  .desktop-hover-underline:hover,
+  .primary-nav-link:hover {
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+  }
+
+  header a.no-underline.flex:hover {
+    opacity: 0.9;
+  }
+
+  .desktop-hover-border-brand:hover {
+    border-color: var(--brand);
+  }
+
   :where(
     button:not(:disabled),
     [role='button']:not([aria-disabled='true']),
@@ -256,7 +259,8 @@ header a.no-underline.flex:hover {
 
   :where(
     a:not(.no-underline):not(.rounded-lg):not(.rounded-full):not(.rounded-card),
-    a[class~='hover:underline']
+    .desktop-hover-underline,
+    .primary-nav-link
   ):hover {
     color: var(--accent);
   }
@@ -282,6 +286,18 @@ header a.no-underline.flex:hover {
   a.no-underline.rounded-card
 ):active {
   box-shadow: 0 2px 8px rgba(22, 32, 46, 0.12);
+}
+
+@media (hover: none) and (pointer: coarse) {
+  :where(
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']),
+    a.rounded-lg,
+    a.rounded-full,
+    a.no-underline.rounded-card
+  ):active {
+    transform: scale(0.985);
+  }
 }
 
 :where(input:not([type='checkbox']):not([type='radio']), select, textarea) {

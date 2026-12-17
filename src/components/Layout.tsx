@@ -59,13 +59,13 @@ export function Layout({ children }: { children: ReactNode }) {
             <span className={`min-w-0 truncate text-lg font-bold md:text-xl ${fg}`}>{config.appName}</span>
           </a>
           <nav aria-label={t('Hauptnavigation')} className="primary-nav hidden min-w-0 flex-wrap gap-x-1 text-sm font-semibold md:flex md:gap-x-2">
-            <a href="#/fehler" className={fg + ' inline-block whitespace-nowrap px-2 py-2 no-underline hover:underline'}>
+            <a href="#/fehler" className={fg + ' primary-nav-link inline-block whitespace-nowrap px-2 py-2 no-underline'}>
               {t('Fehler üben')}{mistakeCount > 0 ? ' (' + mistakeCount + ')' : ''}
             </a>
-            <a href="#/fortschritt" className={`${fg} inline-block whitespace-nowrap px-2 py-2 no-underline hover:underline`}>
+            <a href="#/fortschritt" className={`${fg} primary-nav-link inline-block whitespace-nowrap px-2 py-2 no-underline`}>
               {t('Fortschritt')}
             </a>
-            <a href="#/pruefung" className={`${fg} inline-block whitespace-nowrap px-2 py-2 no-underline hover:underline`}>
+            <a href="#/pruefung" className={`${fg} primary-nav-link inline-block whitespace-nowrap px-2 py-2 no-underline`}>
               {t('Probeklausur')}
             </a>
           </nav>
@@ -108,22 +108,7 @@ export function Layout({ children }: { children: ReactNode }) {
           )}
         </div>
       </header>
-      <main id="main" className="mx-auto min-w-0 w-full max-w-5xl flex-1 px-4 pt-6 pb-28 md:py-8">
-        {children}
-      </main>
-      <footer className="border-t border-line bg-surface text-sm text-muted print:hidden">
-        <div className="mx-auto flex max-w-5xl flex-col items-start gap-2 px-4 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <span className="max-w-full break-words">{t(config.license)}</span>
-          <nav className="flex max-w-full flex-wrap gap-x-4 gap-y-1" aria-label={t('Fußzeile')}>
-            {config.footerLinks.filter((l) => !/^#\/(?:dozent|autor)(?:[/?#]|$)/.test(l.href)).map((l) => (
-              <a key={l.href} href={l.href} className="inline-block max-w-full break-words py-2 underline">
-                {t(l.label)}
-              </a>
-            ))}
-          </nav>
-        </div>
-      </footer>
-      <nav className="mobile-bottom-nav print:hidden md:hidden" aria-label={t('Schnellnavigation')}>
+      <nav className="mobile-quick-nav print:hidden md:hidden" aria-label={t('Schnellnavigation')}>
         {[
           { href: '#/', label: t('Start'), aria: t('Startseite') },
           { href: '#/lernen', label: t('Lernen'), aria: t('Wissensfragen lernen') },
@@ -143,6 +128,21 @@ export function Layout({ children }: { children: ReactNode }) {
           );
         })}
       </nav>
+      <main id="main" className="mx-auto min-w-0 w-full max-w-5xl flex-1 px-4 pt-6 pb-6 md:py-8">
+        {children}
+      </main>
+      <footer className="border-t border-line bg-surface text-sm text-muted print:hidden">
+        <div className="mx-auto flex max-w-5xl flex-col items-start gap-2 px-4 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <span className="max-w-full break-words">{t(config.license)}</span>
+          <nav className="flex max-w-full flex-wrap gap-x-4 gap-y-1" aria-label={t('Fußzeile')}>
+            {config.footerLinks.filter((l) => !/^#\/(?:dozent|autor)(?:[/?#]|$)/.test(l.href)).map((l) => (
+              <a key={l.href} href={l.href} className="inline-block max-w-full break-words py-2 underline">
+                {t(l.label)}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </footer>
       <ToTop />
     </div>
   );

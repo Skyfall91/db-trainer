@@ -151,7 +151,7 @@ export function SqlList({ mode = 'dml' }: { mode?: 'dml' | 'dql' }) {
               <li key={ex.id}>
                 <a
                   href={`#/sql/${ex.id}`}
-                  className="flex h-full flex-col rounded-card border border-line bg-surface p-4 no-underline hover:border-brand"
+                  className="desktop-hover-border-brand flex h-full flex-col rounded-card border border-line bg-surface p-4 no-underline"
                 >
                   <span className="text-xs font-semibold text-muted">
                     {LEVEL_NAME[ex.level]} · {mode === 'dql' ? 'Abfrage' : 'Änderung'}
