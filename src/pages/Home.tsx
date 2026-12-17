@@ -1,5 +1,6 @@
 import { config } from '../config';
 import { L, getLang, t } from '../i18n';
+import { UPDATES } from '../content/updates';
 import { useProgress } from '../progress';
 import { readiness } from './ProgressPage';
 
@@ -108,6 +109,16 @@ export function Home() {
       <p className="mt-2 max-w-2xl text-muted">
         {t(config.tagline)}. {t('Die Module folgen den Vorlesungsskripten. Keine Anmeldung im Trainer, kein Tracking.')}
       </p>
+      <section aria-label={t('Neuigkeiten')} className="mt-4 max-w-2xl rounded-lg border border-line bg-surface p-3 text-sm">
+        <h2 className="font-semibold">{t('Neuigkeiten')}</h2>
+        <ul className="mt-1 space-y-1">
+          {UPDATES.map((u) => (
+            <li key={u.version}>
+              <span className="font-semibold">{u.date}</span> <span className="text-muted">({u.version})</span>: {t(u.text)}
+            </li>
+          ))}
+        </ul>
+      </section>
       {getLang() === 'en' && (
         <p role="note" className="mt-3 max-w-2xl rounded-lg border border-line bg-surface p-3 text-sm">
           {t('Hinweis: Die Oberfläche gibt es auch auf Englisch, die Lerninhalte (Fragen, Aufgaben, Erklärungen) sind bislang nur auf Deutsch verfügbar.')}
