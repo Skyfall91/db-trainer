@@ -1,5 +1,5 @@
 import { ToTop } from './ToTop';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { assetUrl, config } from '../config';
 import { ConsentBanner } from './ConsentBanner';
 import { getLang, LANGS, setLang, t, type Lang } from '../i18n';
@@ -18,6 +18,12 @@ const embedded = (() => {
 
 export function Layout({ children }: { children: ReactNode }) {
   const progress = useProgress();
+  const [currentHash, setCurrentHash] = useState(() => location.hash || '#/');
+  useEffect(() => {
+    const update = () => setCurrentHash(location.hash || '#/');
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
   const mistakeCount = openMistakes(progress).length;
   const light = config.header === 'hell';
   const fg = light ? 'text-ink' : 'text-brand-contrast';
@@ -47,12 +53,12 @@ export function Layout({ children }: { children: ReactNode }) {
         <ConsentBanner />
       </div>
       <header className={`print:hidden ${light ? 'border-b border-line bg-surface text-ink' : 'bg-brand text-brand-contrast'}`}>
-        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-3 md:flex-row md:flex-wrap md:items-center md:justify-between md:gap-x-4 md:gap-y-1">
+        <div className="mobile-header-inner mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 md:flex-row md:gap-x-4 md:gap-y-1">
           <a href="#/" className="flex min-w-0 items-center gap-2 no-underline md:gap-3">
             {config.logo && <img src={assetUrl(config.logo)} alt={config.institution || config.appName} className="h-8 max-w-20 shrink-0 object-contain md:h-10 md:max-w-none" />}
             <span className={`min-w-0 truncate text-lg font-bold md:text-xl ${fg}`}>{config.appName}</span>
           </a>
-          <nav aria-label={t('Hauptnavigation')} className="flex min-w-0 flex-wrap gap-x-1 text-sm font-semibold md:gap-x-2">
+          <nav aria-label={t('Hauptnavigation')} className="primary-nav hidden min-w-0 flex-wrap gap-x-1 text-sm font-semibold md:flex md:gap-x-2">
             <a href="#/fehler" className={fg + ' inline-block whitespace-nowrap px-2 py-2 no-underline hover:underline'}>
               {t('Fehler üben')}{mistakeCount > 0 ? ' (' + mistakeCount + ')' : ''}
             </a>
@@ -64,7 +70,7 @@ export function Layout({ children }: { children: ReactNode }) {
             </a>
           </nav>
           {(config.languageSwitcher || config.themeSwitcher) && (
-            <div className="flex w-full flex-wrap items-center gap-2 md:w-auto md:justify-end">
+            <div className="ml-auto flex w-auto max-w-full flex-wrap items-center justify-end gap-2">
               {config.languageSwitcher && (
                 <label className="flex items-center gap-2 text-sm">
                   <span className="sr-only md:not-sr-only">{t('Sprache')}</span>
@@ -102,7 +108,7 @@ export function Layout({ children }: { children: ReactNode }) {
           )}
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">
+      <main id="main" className="mx-auto min-w-0 w-full max-w-5xl flex-1 px-4 pt-6 pb-28 md:py-8">
         {children}
       </main>
       <footer className="border-t border-line bg-surface text-sm text-muted print:hidden">
@@ -117,6 +123,26 @@ export function Layout({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </footer>
+      <nav className="mobile-bottom-nav print:hidden md:hidden" aria-label={t('Schnellnavigation')}>
+        {[
+          { href: '#/', label: t('Start'), aria: t('Startseite') },
+          { href: '#/lernen', label: t('Lernen'), aria: t('Wissensfragen lernen') },
+          { href: '#/fehler', label: t('Fehler'), aria: t('Fehler üben') },
+          { href: '#/pruefung', label: t('Prüfung'), aria: t('Prüfungsmodus') },
+          { href: '#/fortschritt', label: t('Stand'), aria: t('Fortschritt') },
+        ].map((item) => {
+          const active = item.href === '#/'
+            ? currentHash === '#/' || currentHash === '#'
+            : item.href === '#/pruefung'
+              ? currentHash.startsWith('#/pruefung') || currentHash.startsWith('#/klausur')
+              : currentHash.startsWith(item.href);
+          return (
+            <a key={item.href} href={item.href} aria-label={item.aria} aria-current={active ? 'page' : undefined} className="mobile-nav-link">
+              {item.label}
+            </a>
+          );
+        })}
+      </nav>
       <ToTop />
     </div>
   );

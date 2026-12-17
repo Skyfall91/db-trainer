@@ -16,7 +16,7 @@ export function ToTop() {
       type="button"
       aria-label={t('Nach oben')}
       title={t('Nach oben')}
-      className="fixed right-4 bottom-4 z-20 flex h-12 w-12 items-center justify-center rounded-lg bg-brand text-xl font-bold text-brand-contrast shadow-lg print:hidden"
+      className="mobile-to-top fixed right-4 z-20 flex h-12 w-12 items-center justify-center rounded-lg bg-brand text-xl font-bold text-brand-contrast shadow-lg print:hidden"
       onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}
     >
       ↑

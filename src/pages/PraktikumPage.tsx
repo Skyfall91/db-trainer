@@ -270,7 +270,7 @@ function WorkspaceInner({ sheet, session: s }: { sheet: Worksheet; session: Sess
 
       <dialog
         ref={dialog}
-        className="m-auto max-h-[90vh] max-w-[95vw] rounded-card border border-line bg-surface p-5 text-ink backdrop:bg-black/50"
+        className="m-auto max-h-[90dvh] max-w-[95vw] overflow-y-auto rounded-card border border-line bg-surface p-5 text-ink backdrop:bg-black/50"
         onClick={(e) => e.target === dialog.current && dialog.current?.close()}
         aria-label="ER-Modell der Datenbank"
       >

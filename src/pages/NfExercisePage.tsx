@@ -473,7 +473,8 @@ function StepBuild({
                   onChange={(e) => upd(i, (x) => ({ ...x, name: e.target.value }))}
                 />
               </label>
-              <table className="mt-2 text-sm">
+              <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label="Attribute und Schlüssel der Relation">
+              <table className="min-w-[20rem] text-sm">
                 <thead>
                   <tr className="text-left text-muted">
                     <th className="pr-4 font-normal">Attribut</th>
@@ -514,6 +515,7 @@ function StepBuild({
                   })}
                 </tbody>
               </table>
+              </div>
               {rels.length > 1 && (
                 <button className="mt-2 text-sm underline" onClick={() => setRels(rels.filter((_, j) => j !== i))}>
                   Relation entfernen

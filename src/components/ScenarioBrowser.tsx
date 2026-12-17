@@ -53,7 +53,7 @@ export function ScenarioBrowser({ SQL, scenario, open = false }: { SQL: SqlJsSta
               <dialog
                 ref={dialog}
                 aria-label={`Schema der Datenbank ${sc.name}`}
-                className="m-auto max-h-[90vh] max-w-[95vw] rounded-card border border-line bg-surface p-5 text-ink backdrop:bg-black/50"
+                className="m-auto max-h-[90dvh] max-w-[95vw] overflow-y-auto rounded-card border border-line bg-surface p-5 text-ink backdrop:bg-black/50"
                 onClick={(e) => e.target === dialog.current && dialog.current?.close()}
               >
                 <div className="mb-3 flex items-center justify-between gap-4">

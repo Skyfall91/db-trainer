@@ -66,6 +66,26 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: env(safe-area-inset-top);
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
 }
 
 :focus-visible {
@@ -97,8 +117,73 @@ body {
 
 @media (pointer: coarse) {
   main button,
-  main select {
+  main select,
+  main a.rounded-lg,
+  main a.rounded-card,
+  .mobile-nav-link {
     min-height: 2.75rem;
+  }
+}
+
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .mobile-header-inner {
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    z-index: 30;
+    inset-inline: 0;
+    bottom: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.125rem;
+    padding: 0.35rem max(0.25rem, env(safe-area-inset-right)) max(0.35rem, env(safe-area-inset-bottom)) max(0.25rem, env(safe-area-inset-left));
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: 0 -6px 20px rgb(22 32 46 / 0.08);
+  }
+
+  .mobile-nav-link {
+    display: flex;
+    min-width: 0;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.55rem;
+    padding: 0.25rem 0.125rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 650;
+    line-height: 1.15;
+    text-align: center;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-nav-link[aria-current='page'] {
+    background: var(--bg);
+    color: var(--brand);
+  }
+
+  .mobile-to-top {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-height: 480px) and (orientation: landscape) {
+  .mobile-bottom-nav {
+    display: none;
+  }
+
+  .primary-nav {
+    display: flex;
   }
 }
 
