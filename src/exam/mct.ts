@@ -75,8 +75,8 @@ interface MctBase {
   href?: string;
 }
 export type MctItem =
-  | (MctBase & { kind: 'pick'; chapter: '02' | '03' | '04' | '08' | '09' | 'SQL'; d: PickData })
-  | (MctBase & { kind: 'tf'; chapter: '02' | '04' | '05' | '06' | '08' | '09' | 'SQL'; d: TfData });
+  | (MctBase & { kind: 'pick'; chapter: '02' | '03' | '04' | '08' | '09' | '10' | 'SQL'; d: PickData })
+  | (MctBase & { kind: 'tf'; chapter: '02' | '04' | '05' | '06' | '08' | '09' | '10' | 'SQL'; d: TfData });
 
 /* ---------------- Zufall ---------------- */
 
@@ -551,7 +551,7 @@ export function knowledge(r: Rnd, seen: string[], filter: (q: McQuestion) => boo
   const base = {
     id: `mct-mc-${q.id}`,
     src: `mc:${q.id}`,
-    chapter: q.chapter as '08' | '09' | 'SQL',
+    chapter: q.chapter as '08' | '09' | '10' | 'SQL',
     title: 'Wissensfrage',
     topicId: q.topicId,
     href: `#/lernen/${q.topicId}`,
@@ -573,15 +573,16 @@ export function knowledge(r: Rnd, seen: string[], filter: (q: McQuestion) => boo
 
 type Mix = { n30: number; make: (r: Rnd, seen: string[]) => MctItem };
 
-/** MCT 2: Skripte 07 (DML, Transaktionen), 08 (ACID) und 09 (SQL-DQL 1 mit Relationaler Algebra) */
+/** MCT 2: Skripte 07 (DML, Transaktionen), 08 (ACID) 09 (SQL-DQL 1 mit Relationaler Algebra) und 10 (SQL-DQL 2) */
 const MIX2: Mix[] = [
-  { n30: 10, make: (r, s) => ({ ...sqlRead(r, s, [...sqlReadings, ...mct2Readings]), title: 'SQL-Skript beurteilen', href: '#/dml' }) },
-  { n30: 3, make: (r, s) => knowledge(r, s, (q) => q.topicId === 'sql-dml') },
+  { n30: 8, make: (r, s) => ({ ...sqlRead(r, s, [...sqlReadings, ...mct2Readings]), title: 'SQL-Skript beurteilen', href: '#/dml' }) },
+  { n30: 2, make: (r, s) => knowledge(r, s, (q) => q.topicId === 'sql-dml') },
   { n30: 2, make: (r, s) => acidPick(r, s) },
-  { n30: 4, make: (r, s) => knowledge(r, s, (q) => q.chapter === '08') },
-  { n30: 4, make: (r, s) => raPick(r, s) },
-  { n30: 3, make: (r, s) => raResult(r, s) },
-  { n30: 4, make: (r, s) => knowledge(r, s, (q) => q.chapter === '09') },
+  { n30: 3, make: (r, s) => knowledge(r, s, (q) => q.chapter === '08') },
+  { n30: 3, make: (r, s) => raPick(r, s) },
+  { n30: 2, make: (r, s) => raResult(r, s) },
+  { n30: 3, make: (r, s) => knowledge(r, s, (q) => q.chapter === '09') },
+  { n30: 7, make: (r, s) => knowledge(r, s, (q) => q.chapter === '10') },
 ];
 
 /** Anzahl Fragen je Typ: bei 30 Fragen genau n30, sonst anteilig (Groesster-Rest-Verfahren), jeder Typ mindestens einmal, wenn die Anzahl reicht */
@@ -631,4 +632,4 @@ function assemble(r: Rnd, avoid: string[], count: number, mix: Mix[], chapterOrd
 export const buildMct = (r: Rnd, avoid: string[] = [], count = 30): MctItem[] => assemble(r, avoid, count, MIX, ['02', '03', '04', '05', '06', 'SQL'], 2 * count);
 
 /** MCT 2 mit `count` Fragen und anderthalb Punkten je Frage (30 Fragen = 45 Punkte) */
-export const buildMct2 = (r: Rnd, avoid: string[] = [], count = 30): MctItem[] => assemble(r, avoid, count, MIX2, ['SQL', '08', '09'], Math.round(1.5 * count));
+export const buildMct2 = (r: Rnd, avoid: string[] = [], count = 30): MctItem[] => assemble(r, avoid, count, MIX2, ['SQL', '08', '09', '10'], Math.round(1.5 * count));

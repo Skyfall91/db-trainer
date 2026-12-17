@@ -60,6 +60,12 @@ export const topics: Topic[] = [
   { id: '09-select', chapter: '09', title: 'SELECT: Spalten, Ausdrücke und Funktionen', slides: 'SELECT, DISTINCT, AS, arithmetische Ausdrücke, LENGTH, SUBSTR, EXTRACT, MONTHS_BETWEEN, NVL' },
   { id: '09-agg', chapter: '09', title: 'Aggregation, GROUP BY, HAVING und ORDER BY', slides: 'COUNT, SUM, AVG, MIN, MAX, GROUP BY, HAVING, ORDER BY' },
 
+  // 10 SQL-DQL 2: WHERE-Operatoren, Datum und Joins
+  { id: '10-where', chapter: '10', title: 'WHERE: Bedingungen, IN, BETWEEN, LIKE, NULL', slides: 'AND, OR, NOT, [NOT] IN, [NOT] BETWEEN, [NOT] LIKE mit % und _, IS [NOT] NULL, Dreiwertlogik' },
+  { id: '10-datum', chapter: '10', title: 'Datum und Oracle-Funktionen', slides: 'DATE und TIMESTAMP, TO_CHAR, TO_DATE, Formatmasken, EXTRACT, SUBSTR, LOWER, UPPER' },
+  { id: '10-join', chapter: '10', title: 'Joins: Kreuzprodukt, Equi-Join, INNER JOIN', slides: 'kartesisches Produkt, Θ-Join, Equi-Join, INNER JOIN … ON, Präfixe und Aliase, mehrere Tabellen' },
+  { id: '10-outer', chapter: '10', title: 'Outer Joins und weitere Join-Schreibweisen', slides: 'verlustbehaftet und verlustfrei, LEFT, RIGHT, FULL OUTER JOIN, NATURAL JOIN, Join in WHERE' },
+
   // SQL-DML/DQL
   { id: 'sql-select', chapter: 'SQL', title: 'SELECT, WHERE, ORDER BY', slides: 'Projektion, Selektion, Sortierung, LIKE, NULL' },
   { id: 'sql-funktionen', chapter: 'SQL', title: 'Zeilen- und Datumsfunktionen', slides: 'NVL, UPPER, TO_DATE, TO_CHAR' },

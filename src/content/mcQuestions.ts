@@ -2,11 +2,12 @@
 // correct: Indizes der richtigen Optionen. multi: Mehrfachauswahl (wird so angekuendigt).
 
 import { dqlQuestions } from './mcDql';
+import { joinQuestions } from './mcJoin';
 import { transactionQuestions } from './mcTransactions';
 
 /** Standard-Kapitel '01'..'06', 'SQL', '08'; Lehrende koennen im Aufgabenpaket eigene ergaenzen */
 export type Chapter = string;
-export const BUILTIN_CHAPTERS = ['01', '02', '03', '04', '05', '06', 'SQL', '08', '09'];
+export const BUILTIN_CHAPTERS = ['01', '02', '03', '04', '05', '06', 'SQL', '08', '09', '10'];
 /** Diese Kapitel muss eine vollstaendige Probeklausur abdecken (zaehlt fuer die Pruefungsreife); Kapitel 08 ist freiwillig dazugekommen */
 export const FULL_EXAM_CHAPTERS = ['01', '02', '03', '04', '05', '06', 'SQL'];
 
@@ -20,6 +21,7 @@ export const CHAPTER_NAME: Record<string, string> = {
   SQL: 'SQL-DML/DQL',
   '08': 'ACID-Transaktionen',
   '09': 'SQL-DQL 1',
+  '10': 'SQL-DQL 2',
 };
 
 export interface McQuestion {
@@ -720,4 +722,4 @@ const fileQuestions = Object.values(
   import.meta.glob<McQuestion | McQuestion[]>('./aufgaben/fragen/*.json', { eager: true, import: 'default' }),
 ).flat();
 
-export const mcQuestions: McQuestion[] = [...baseQuestions, ...transactionQuestions, ...dqlQuestions, ...fileQuestions];
+export const mcQuestions: McQuestion[] = [...baseQuestions, ...transactionQuestions, ...dqlQuestions, ...joinQuestions, ...fileQuestions];

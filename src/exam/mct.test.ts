@@ -85,14 +85,14 @@ describe('MCT-Fragen', () => {
     }
   });
 
-  it('MCT 2: 30 Fragen, 45 Punkte, nur Stoff aus den Skripten 07 bis 09', () => {
+  it('MCT 2: 30 Fragen, 45 Punkte, nur Stoff aus den Skripten 07 bis 10', () => {
     for (const seed of seeds.slice(0, 40)) {
       const items = buildMct2(rng(seed));
       expect(items).toHaveLength(30);
       expect(items.reduce((a, i) => a + i.points, 0)).toBe(45);
       expect(new Set(items.map((i) => i.id)).size).toBe(30);
       expect(new Set(items.map((i) => i.src)).size).toBe(30);
-      expect(new Set(items.map((i) => i.chapter))).toEqual(new Set(['SQL', '08', '09']));
+      expect(new Set(items.map((i) => i.chapter))).toEqual(new Set(['SQL', '08', '09', '10']));
     }
     for (const n of [20, 45]) {
       const items = buildMct2(rng(3), [], n);

@@ -57,8 +57,8 @@ const modules: Module[] = [
   },
   {
     title: L('SQL-DQL'),
-    script: L('Skript 09 · Übung 7'),
-    text: L('Abfragen mit SELECT: Spalten, Ausdrücke, Funktionen, Aggregation, GROUP BY, HAVING und ORDER BY. Joins und Unterabfragen folgen.'),
+    script: L('Skript 09 und 10 · Übung 7 und 8'),
+    text: L('Abfragen mit SELECT: Spalten, Ausdrücke, Funktionen, Aggregation, GROUP BY, HAVING, ORDER BY, WHERE-Operatoren, Datum und Joins. Unterabfragen folgen.'),
     href: '#/dql',
   },
   {
