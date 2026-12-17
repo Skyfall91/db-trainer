@@ -4,6 +4,7 @@
 import { dqlQuestions } from './mcDql';
 import { transactionQuestions } from './mcTransactions';
 import { advancedQuestions } from './mcAdvanced';
+import { caseQuestions } from './mcCases';
 
 /** Kapitel mit eingebauten Wissensfragen. */
 export type Chapter = string;
@@ -34,6 +35,10 @@ export interface McQuestion {
   correct: number[];
   multi?: boolean;
   explanation: string;
+  /** Kurze, auf die jeweilige Antwortoption abgestimmte Rückmeldung nach Abgabe. */
+  optionFeedback?: string[];
+  /** Fallfrage, die nur bei aktivierter Ergänzung in die reguläre Probeklausur kommt. */
+  examStyle?: boolean;
 }
 
 const baseQuestions: McQuestion[] = [
@@ -722,4 +727,4 @@ const fileQuestions = Object.values(
   import.meta.glob<McQuestion | McQuestion[]>('./aufgaben/fragen/*.json', { eager: true, import: 'default' }),
 ).flat();
 
-export const mcQuestions: McQuestion[] = [...baseQuestions, ...transactionQuestions, ...dqlQuestions, ...advancedQuestions, ...fileQuestions];
+export const mcQuestions: McQuestion[] = [...baseQuestions, ...transactionQuestions, ...dqlQuestions, ...advancedQuestions, ...fileQuestions, ...caseQuestions];

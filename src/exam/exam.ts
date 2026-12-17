@@ -58,6 +58,8 @@ export interface ExamConfig {
   format?: 'mct' | 'mct2';
   /** MCT: Fragen nach Kapiteln oder kapiteluebergreifend mischen */
   mctOrder?: 'chapter' | 'mixed';
+  /** Automatisch bewertete Fallfragen in die reguläre Probeklausur aufnehmen. */
+  includeCases?: boolean;
   /** MCT: zuletzt benutzte Vorlagen (aelteste zuerst), damit Fragen nicht staendig wiederkommen */
   avoid?: string[];
   chapters: Chapter[];
@@ -155,9 +157,12 @@ export function buildExam(cfg: ExamConfig): ExamItem[] {
   // der Folien verteilt: jedes gewaehlte Kapitel kommt mindestens einmal vor.
   // Wissensfragen sind in echten Klausuren selten: etwa jede zehnte Aufgabe (1 von 10)
   const mcTotal = Math.max(1, Math.round(items.length / 9));
+  const caseItems = cfg.includeCases
+    ? fresh(mcQuestions.filter((q) => q.examStyle && has(q.chapter)), Math.max(1, Math.round(3 * f)), r, (q) => `mc:${q.id}`, seen)
+    : [];
   const covered = new Set(items.map((i) => i.chapter));
   const perChapter = pick(cfg.chapters, 99, r).map((c) => {
-    const queues = pick(topicsOf(c), 99, r).map((t) => fresh(mcQuestions.filter((q) => q.topicId === t.id), 99, r, (q) => `mc:${q.id}`, seen));
+    const queues = pick(topicsOf(c), 99, r).map((t) => fresh(mcQuestions.filter((q) => q.topicId === t.id && !q.examStyle), 99, r, (q) => `mc:${q.id}`, seen));
     const order: McQuestion[] = [];
     while (queues.some((q) => q.length)) for (const q of queues) if (q.length) order.push(q.shift()!);
     return { chapter: c, list: order };
@@ -165,12 +170,13 @@ export function buildExam(cfg: ExamConfig): ExamItem[] {
   const chosen: McQuestion[] = [];
   // Kapitel, zu denen es nur Wissensfragen gibt (Einleitung), bekommen immer eine
   for (const pc of perChapter) if (!covered.has(pc.chapter) && pc.list.length) chosen.push(pc.list.shift()!);
-  for (let i = 0; chosen.length < mcTotal && perChapter.some((c) => c.list.length); i++) {
+  const regularMcTarget = Math.max(0, mcTotal - caseItems.length);
+  for (let i = 0; chosen.length < regularMcTarget && perChapter.some((c) => c.list.length); i++) {
     const l = perChapter[i % perChapter.length].list;
     if (l.length) chosen.push(l.shift()!);
   }
   const mcItems: ExamItem[] = [];
-  for (const q of chosen) mcItems.push({ kind: 'mc', id: `mc:${q.id}`, chapter: q.chapter, points: q.multi ? 2 : 1, q: shuffleMcAnswers(q, r) });
+  for (const q of [...chosen, ...caseItems]) mcItems.push({ kind: 'mc', id: `mc:${q.id}`, chapter: q.chapter, points: q.multi ? 2 : 1, q: shuffleMcAnswers(q, r) });
 
   // Die Zufallsauswahl oben behält alle Themenanteile bei; hier ändert sich nur die Reihenfolge.
   return pick([...mcItems, ...items], mcItems.length + items.length, r);

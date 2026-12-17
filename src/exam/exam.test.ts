@@ -73,6 +73,21 @@ describe('Probeklausur', () => {
     for (const c of ALL) expect(a.some((i) => i.chapter === c), c).toBe(true);
   });
 
+  it('Fallfragen sind optional, automatisch bewertet und haben Feedback je Antwortoption', () => {
+    const disabled = buildExam({ chapters: ALL, minutes: 60, allowRun: false, seed: 77 });
+    const enabled = buildExam({ chapters: ALL, minutes: 60, allowRun: false, seed: 77, includeCases: true });
+    const cases = enabled.filter((i) => i.kind === 'mc' && i.q.examStyle);
+    expect(cases).toHaveLength(3);
+    expect(disabled.some((i) => i.kind === 'mc' && i.q.examStyle)).toBe(false);
+    for (const item of cases) {
+      if (item.kind !== 'mc') throw new Error('Fallfrage muss Multiple Choice sein');
+      expect(item.q.correct).toHaveLength(1);
+      expect(item.q.optionFeedback).toHaveLength(item.q.options.length);
+      expect(gradeItem(item, item.q.correct, SQL).points).toBe(item.points);
+      expect(gradeItem(item, undefined, SQL).points).toBe(0);
+    }
+  });
+
   it('jedes gewaehlte Kapitel kommt vor, auch bei kurzen Klausuren und vielen Seeds', () => {
     for (let seed = 1; seed <= 50; seed++)
       for (const minutes of [30, 60, 90]) {

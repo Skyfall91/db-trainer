@@ -620,7 +620,7 @@ export function acidPick(r: Rnd, seen: string[] = []): MctItem {
 
 /** Wissensfrage im Testformat: Einfachauswahl als Auswahlfrage, Mehrfachauswahl als richtig/falsch-Tabelle */
 export function knowledge(r: Rnd, seen: string[], filter: (q: McQuestion) => boolean): MctItem {
-  const q = pickFresh(mcQuestions.filter(filter), (x) => `mc:${x.id}`, seen, r);
+  const q = pickFresh(mcQuestions.filter((x) => !x.examStyle && filter(x)), (x) => `mc:${x.id}`, seen, r);
   const order = shuffle(q.options.map((_, i) => i), r);
   const base = {
     id: `mct-mc-${q.id}`,

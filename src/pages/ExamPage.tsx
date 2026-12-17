@@ -88,6 +88,7 @@ function Setup({ onStart }: { onStart: (s: ExamState) => void }) {
   const [chapters, setChapters] = useState<Chapter[]>(allChapters);
   const [minutes, setMinutes] = useState(60);
   const [allowRun, setAllowRun] = useState(false);
+  const [includeCases, setIncludeCases] = useState(true);
   const [mctOrder, setMctOrder] = useState<'chapter' | 'mixed'>('mixed');
   const mct = format !== 'klausur';
   return (
@@ -185,6 +186,15 @@ function Setup({ onStart }: { onStart: (s: ExamState) => void }) {
         </span>
       </label>
       )}
+      {!mct && (
+      <label className="mt-4 flex items-start gap-2">
+        <input type="checkbox" className="mt-1" checked={includeCases} onChange={(e) => setIncludeCases(e.target.checked)} />
+        <span>
+          Fallfragen in die Probeklausur aufnehmen
+          <span className="block text-sm text-muted">Zusätzliche praxisnahe Multiple-Choice-Fragen. Automatische Bewertung; Lösungen und Erklärungen erscheinen erst nach der Abgabe.</span>
+        </span>
+      </label>
+      )}
       <p className="mt-4 text-sm text-muted">
         Während der Klausur gibt es keine Rückmeldung. Die Antworten werden lokal in deinem Browser zwischengespeichert,
         ein Neuladen der Seite ist also unkritisch. Die Notenangabe am Ende ist nur eine Orientierung.
@@ -195,6 +205,7 @@ function Setup({ onStart }: { onStart: (s: ExamState) => void }) {
         onClick={() =>
           onStart({
             ...(format !== 'klausur' ? { format, mctOrder } : {}),
+            includeCases: !mct && includeCases,
             avoid: loadSeen(),
             chapters: format === 'mct' ? ['02', '03', '04', '05', '06', 'SQL'] : format === 'mct2' ? ['SQL', '08', '09'] : chapters,
             minutes,
@@ -583,7 +594,7 @@ export const itemTitle = (item: ExamItem) =>
 /* ======================= Loesung ======================= */
 
 export function Solution({ item, answer, review, result }: { item: ExamItem; answer?: Answer; review?: boolean; result?: ItemResult }) {
-  if (review && item.kind !== 'pick' && item.kind !== 'tf')
+  if (review && item.kind !== 'pick' && item.kind !== 'tf' && item.kind !== 'mc')
     return (
       <>
         <YourAnswer item={item} answer={answer} result={result} />
@@ -595,12 +606,30 @@ export function Solution({ item, answer, review, result }: { item: ExamItem; ans
     case 'pick':
     case 'tf':
       return <MctReview item={item} answer={answer} />;
-    case 'mc':
+    case 'mc': {
+      const selected = Array.isArray(answer) ? answer : [];
       return (
-        <p>
-          Richtig: {item.q.correct.map((i) => item.q.options[i]).join('; ')}. <span className="text-muted">{item.q.explanation}</span>
-        </p>
+        <>
+          {review && (
+            <p className={selected.length && selected.every((i) => item.q.correct.includes(i)) && selected.length === item.q.correct.length ? 'text-ok' : 'text-bad'}>
+              Deine Antwort: {selected.length ? selected.map((i) => item.q.options[i]).join('; ') : 'keine Antwort ausgewählt.'}
+            </p>
+          )}
+          {review && item.q.optionFeedback && (
+            <ul className="space-y-2">
+              {item.q.options.map((option, i) => (
+                <li key={i} className={item.q.correct.includes(i) ? 'text-ok' : selected.includes(i) ? 'text-bad' : 'text-muted'}>
+                  <strong>{selected.includes(i) ? 'Deine Auswahl: ' : item.q.correct.includes(i) ? 'Richtige Option: ' : 'Option: '}</strong>{option} — {item.q.optionFeedback![i]}
+                </li>
+              ))}
+            </ul>
+          )}
+          <p>
+            Richtig: {item.q.correct.map((i) => item.q.options[i]).join('; ')}. <span className="text-muted">{item.q.explanation}</span>
+          </p>
+        </>
       );
+    }
     case 'er':
       return (
         <>
@@ -681,7 +710,7 @@ export function ExamPage({ archiveId }: { archiveId?: string }) {
   const [confirm, setConfirm] = useState(false);
   const [step, setStep] = useState(0);
   const { SQL } = useSql();
-  const built = useMemo(() => (state ? buildExam(state) : []), [state?.seed, state?.chapters.join(), state?.minutes, state?.format, state?.avoid?.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const built = useMemo(() => (state ? buildExam(state) : []), [state?.seed, state?.chapters.join(), state?.minutes, state?.format, state?.includeCases, state?.avoid?.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const items = useMemo(() => (archived ? built.filter((i) => archived.results[i.id]) : built), [built, archived]);
   const running = !!state && !state.submittedAt;
   const now = useNow(running);
