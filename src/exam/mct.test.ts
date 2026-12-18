@@ -52,6 +52,9 @@ describe('MCT-Fragen', () => {
       if (it.id.startsWith('mct-er-') || it.id.startsWith('mct-ertext-')) expect(it.points).toBe(1);
     }
   });
+  it('MCT 1 enthält keine Joins (die kamen im echten MCT 1 nicht vor)', () => {
+    for (const seed of seeds.slice(0, 60)) for (const it of buildMct(rng(seed), [], 28)) expect(JSON.stringify(it), it.id).not.toMatch(/\bJOIN\b/i);
+  });
   it('Schlüssel deuten: zwei richtige, zwei falsche Aussagen', () => {
     for (const s of seeds) {
       const it = fdKey(rng(s)) as Extract<MctItem, { kind: 'tf' }>;

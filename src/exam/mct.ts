@@ -538,6 +538,9 @@ export function specPick(r: Rnd, seen: string[] = []): MctItem {
  * Bei 30 Fragen sind das 9 SQL-Fragen (30 %) und 5 Kardinalitaetsfragen, dazu alle Kapitel in der Reihenfolge der Skripte.
  */
 /** Aufbau bis v0.17.0 (30 Fragen); gespeicherte Klausuren damit weiter aufbauen, nur mit den neuen Punkten je Typ */
+/** Joins gab es im echten MCT 1 nicht (sie kommen erst mit SQL-DQL, Skript 09 ff.) */
+const mct1Readings = sqlReadings.filter((d) => !/\bJOIN\b/i.test(JSON.stringify(d)));
+
 const MIX_LEGACY: Mix[] = [
   { n30: 2, make: (r, s) => erPick(r, false, s) },
   { n30: 3, make: (r, s) => erPick(r, true, s) },
@@ -560,7 +563,7 @@ const MIX: Mix[] = [
   { n30: 1, make: (r, s) => relPick(r, s) },
   { n30: 2, make: (r, s) => erRel(r, s) },
   { n30: 1, make: (r, s) => ddlRead(r, s) },
-  { n30: 4, make: (r, s) => ({ ...sqlRead(r, s), points: 2 }) },
+  { n30: 4, make: (r, s) => ({ ...sqlRead(r, s, mct1Readings), points: 2 }) },
 ];
 
 /** Echter MCT 1: 16 Aufgaben, 55 Punkte, 28 Minuten (eine halbe Minute pro Punkt) */
