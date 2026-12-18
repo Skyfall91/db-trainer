@@ -316,4 +316,49 @@ FOREIGN KEY (Chef_ID) REFERENCES Person (P_ID);`,
       },
     ],
   },
+  {
+    id: 'studierende-noten',
+    code: `CREATE TABLE Studierende (
+  Matrikelnummer INTEGER,
+  CONSTRAINT pk_studierende PRIMARY KEY (Matrikelnummer)
+);
+
+CREATE TABLE Noten (
+  Matrikel_Nr INTEGER,
+  Klausur_ID INTEGER,
+  CONSTRAINT noten_studi_fk FOREIGN KEY (Matrikel_Nr)
+    REFERENCES Studierende (Matrikelnummer),
+  CONSTRAINT pk_noten PRIMARY KEY (Klausur_ID, Matrikel_Nr)
+);`,
+    statements: [
+      {
+        text: 'In die Tabelle Noten kann eine Matrikel_Nr eingetragen werden, die es in Studierende nicht gibt.',
+        claim: 'ok',
+        truth: false,
+        probe: 'INSERT INTO Noten VALUES (99, 1);',
+        why: 'Das leistet schon der Fremdschlüssel noten_studi_fk. Ein weiteres Constraint ist dafür nicht nötig.',
+      },
+      {
+        text: 'Ein Studierender kann aus Studierende gelöscht werden, obwohl in Noten noch Einträge mit seiner Matrikelnummer stehen.',
+        claim: 'ok',
+        truth: false,
+        probe: 'INSERT INTO Studierende VALUES (1);\nINSERT INTO Noten VALUES (1, 5);\nDELETE FROM Studierende WHERE Matrikelnummer = 1;',
+        why: 'Die Noten verweisen über den Fremdschlüssel noten_studi_fk auf die Zeile. Sie darf nicht gelöscht werden, solange Verweise bestehen.',
+      },
+      {
+        text: 'Ein Studierender kann Noten für verschiedene Klausuren haben.',
+        claim: 'ok',
+        truth: true,
+        probe: 'INSERT INTO Studierende VALUES (1);\nINSERT INTO Noten VALUES (1, 5);\nINSERT INTO Noten VALUES (1, 6);',
+        why: 'Der Primärschlüssel besteht aus Klausur_ID und Matrikel_Nr zusammen. Nur die Kombination muss eindeutig sein.',
+      },
+      {
+        text: 'Derselbe Studierende kann für dieselbe Klausur zwei Einträge in Noten haben.',
+        claim: 'ok',
+        truth: false,
+        probe: 'INSERT INTO Studierende VALUES (1);\nINSERT INTO Noten VALUES (1, 5);\nINSERT INTO Noten VALUES (1, 5);',
+        why: 'Die Kombination (Klausur_ID, Matrikel_Nr) ist der Primärschlüssel und darf nur einmal vorkommen.',
+      },
+    ],
+  },
 ];

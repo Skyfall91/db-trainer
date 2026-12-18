@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { acidPick, buildMct, buildMct2, mctCounts, raPick, raResult, erPick, erRel, nf3, nfPk, relPick, specPick, type MctItem } from './mct';
+import { acidPick, buildMct, buildMct2, fdKey, mctCounts, raPick, raResult, erPick, erRel, nf3, nfPk, relPick, specPick, type MctItem } from './mct';
 
 const rng = (seed: number) => {
   let a = seed >>> 0;
@@ -14,25 +14,50 @@ const rng = (seed: number) => {
 const seeds = [...Array(150).keys()];
 
 describe('MCT-Fragen', () => {
-  it('Aufbau: eine Frage pro Minute, alle Fragetypen vertreten, nach Kapiteln sortiert', () => {
-    for (const n of [20, 30, 45]) {
+  it('Aufbau: wenige schwere Aufgaben wie im echten MCT, alle Fragetypen vertreten, nach Kapiteln sortiert', () => {
+    for (const n of [14, 28, 42]) {
       const items = buildMct(rng(1), [], n);
-      expect(items, String(n)).toHaveLength(n);
-      expect(new Set(items.map((i) => i.id)).size).toBe(n);
+      const want = Math.round((n * 16) / 28);
+      expect(items, String(n)).toHaveLength(want);
+      expect(new Set(items.map((i) => i.id)).size).toBe(want);
       expect(items.map((i) => i.chapter)).toEqual([...items.map((i) => i.chapter)].sort());
-      for (const ch of ['02', '03', '04', '05', '06', 'SQL']) expect(items.some((i) => i.chapter === ch), `${n} ${ch}`).toBe(true);
+      if (n >= 28) for (const ch of ['02', '03', '04', '05', '06', 'SQL']) expect(items.some((i) => i.chapter === ch), `${n} ${ch}`).toBe(true);
     }
-    expect(mctCounts(30).reduce((a, b) => a + b, 0)).toBe(30);
-    // etwa 30 % SQL, bei 30 Fragen genau 5 Kardinalitaetsfragen (Kraehenfuss)
+    expect(mctCounts(16).reduce((a, b) => a + b, 0)).toBe(16);
+    // echte Gewichtung: 28 Minuten = 16 Aufgaben = 55 Punkte, SQL (DDL und SQL lesen) etwa 30 % der Punkte, sechs Einfachfragen mit je 1 Punkt
     for (const seed of [1, 2, 3]) {
-      const items = buildMct(rng(seed), [], 30);
-      const sql = items.filter((i) => i.chapter === 'SQL' || i.chapter === '06').length;
+      const items = buildMct(rng(seed), [], 28);
+      expect(items).toHaveLength(16);
+      expect(items.reduce((a, i) => a + i.points, 0)).toBe(55);
+      const sql = items.filter((i) => i.chapter === 'SQL' || i.chapter === '06').reduce((a, i) => a + i.points, 0);
+      expect(sql / 55, 'SQL-Anteil').toBeGreaterThanOrEqual(0.27);
+      expect(sql / 55, 'SQL-Anteil').toBeLessThanOrEqual(0.33);
       const card = items.filter((i) => i.id.startsWith('mct-er-') || i.id.startsWith('mct-ertext-')).length;
-      expect(sql / 30, 'SQL-Anteil').toBeGreaterThanOrEqual(0.27);
-      expect(sql / 30, 'SQL-Anteil').toBeLessThanOrEqual(0.33);
-      expect(card, 'Kardinalitaeten').toBe(5);
+      expect(card, 'Kardinalitaeten').toBe(4);
+      expect(items.filter((i) => i.id.startsWith('mct-er')).every((i) => i.id.startsWith('mct-errel') || i.points === 1)).toBe(true);
+      const pts = (prefix: string) => items.filter((i) => i.id.startsWith(prefix)).map((i) => i.points);
+      expect(pts('mct-errel-')).toEqual([8, 8]);
+      expect(pts('mct-nf3-')).toEqual([6]);
+      expect(pts('mct-nfpk-')).toEqual([6]);
+      expect(pts('mct-fdkey-')).toEqual([6]);
+      expect(pts('mct-sql-').every((x) => x >= 2)).toBe(true);
     }
-    for (const n of [20, 30, 45]) expect(buildMct(rng(2), [], n).reduce((a, i) => a + i.points, 0)).toBe(2 * n);
+  });
+  it('gespeicherte Klausuren (ohne Version) behalten ihre Fragen, zählen aber mit den neuen Punkten', () => {
+    const items = buildMct(rng(7), [], 30, true);
+    expect(items).toHaveLength(30);
+    for (const it of items) {
+      if (it.id.startsWith('mct-errel-')) expect(it.points).toBe(8);
+      if (it.id.startsWith('mct-nf3-') || it.id.startsWith('mct-nfpk-')) expect(it.points).toBe(6);
+      if (it.id.startsWith('mct-er-') || it.id.startsWith('mct-ertext-')) expect(it.points).toBe(1);
+    }
+  });
+  it('Schlüssel deuten: zwei richtige, zwei falsche Aussagen', () => {
+    for (const s of seeds) {
+      const it = fdKey(rng(s)) as Extract<MctItem, { kind: 'tf' }>;
+      expect(it.d.statements.map((x) => x.truth).filter(Boolean)).toHaveLength(2);
+      expect(it.d.statements).toHaveLength(4);
+    }
   });
   it('Auswahlfragen: genau eine richtige, vier verschiedene Antworten', () => {
     for (const s of seeds)
@@ -94,8 +119,15 @@ describe('MCT-Fragen', () => {
       expect(new Set(items.map((i) => i.src)).size).toBe(30);
       expect(new Set(items.map((i) => i.chapter))).toEqual(new Set(['SQL', '08', '09', '10', '11']));
     }
-    for (const n of [20, 45]) {
+    // eine halbe Minute pro Punkt: 23 Minuten = 45 Punkte, Umfang waechst mit der Zeit
+    for (const n of [12, 35]) {
       const items = buildMct2(rng(3), [], n);
+      expect(items).toHaveLength(Math.round((n * 30) / 23));
+      expect(items.reduce((a, i) => a + i.points, 0)).toBe(Math.round((n * 45) / 23));
+    }
+    // gespeicherte Klausuren von frueher: eine Frage pro Minute, 1,5 Punkte je Frage
+    for (const n of [20, 45]) {
+      const items = buildMct2(rng(3), [], n, true);
       expect(items).toHaveLength(n);
       expect(items.reduce((a, i) => a + i.points, 0)).toBe(Math.round(1.5 * n));
     }

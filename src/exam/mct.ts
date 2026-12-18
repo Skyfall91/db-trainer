@@ -1,4 +1,4 @@
-// MCT-Format wie im ILIAS-Test der Vorlesung: eine Auswahlfrage pro Seite, eine Frage pro Minute (30 Minuten = 30 Fragen).
+// MCT-Format wie im ILIAS-Test der Vorlesung: eine Auswahlfrage pro Seite, bei MCT 2 23 Minuten = 30 Fragen = 45 Punkte, bei MCT 1 gewichtet wie der echte Test (28 Minuten = 16 Aufgaben = 55 Punkte).
 // Die Fragetypen:
 //   1. ER-Modell zu einer Anforderung waehlen        (1 P.)
 //   2. ER-Modell mit mehreren Entitaeten waehlen     (4 P.)
@@ -170,7 +170,7 @@ export function erPick(r: Rnd, multi: boolean, seen: string[] = []): MctItem {
     id: `mct-ertext-${t.id}`,
     src: `tt:${t.id}`,
     chapter: '02',
-    points: 4,
+    points: 1,
     d: {
       scenario: t.text,
       question: 'Welches der folgenden ER-Modelle gibt diesen Sachverhalt korrekt wieder?',
@@ -323,6 +323,99 @@ export function nf3(r: Rnd): MctItem {
   };
 }
 
+/* ---------------- Schluessel und Abhaengigkeit deuten ---------------- */
+
+interface KeyReading {
+  id: string;
+  rel: string;
+  attrs: [string, string, string]; // Schluesselteil 1 (bestimmt das Attribut), abhaengiges Attribut, Schluesselteil 2
+  multi2: string; // "Ein <Teil 1> kann ..."
+  multiAttr: string; // "<Teil 2> kann mehrere <Attribut> haben"
+  onlyOne: string; // falsche Aussage: Teil 2 nur von einem Teil 1
+  multiAttrOf1: string; // falsche Aussage: Teil 1 mit mehreren Attributen
+  noun1: string;
+  noun2: string;
+  nounA: string;
+}
+
+const keyReadings: KeyReading[] = [
+  {
+    id: 'studieren',
+    rel: 'Studieren',
+    attrs: ['Matrikelnummer', 'Nachname', 'Studiengang'],
+    multi2: 'Ein Studierender kann mehrere Studiengänge absolvieren.',
+    multiAttr: 'Ein Studiengang kann mehrere Nachnamen haben.',
+    onlyOne: 'Ein Studiengang kann von genau einem Studierenden belegt werden.',
+    multiAttrOf1: 'Ein Studierender kann mehrere Nachnamen haben.',
+    noun1: 'Studierender',
+    noun2: 'Studiengang',
+    nounA: 'Nachname',
+  },
+  {
+    id: 'leihen',
+    rel: 'Ausleihe',
+    attrs: ['Leser_Nr', 'Leser_Name', 'Buch_ID'],
+    multi2: 'Ein Leser kann mehrere Bücher ausleihen.',
+    multiAttr: 'Ein Buch kann mehrere Leser_Namen haben.',
+    onlyOne: 'Ein Buch kann von genau einem Leser ausgeliehen werden.',
+    multiAttrOf1: 'Ein Leser kann mehrere Leser_Namen haben.',
+    noun1: 'Leser',
+    noun2: 'Buch',
+    nounA: 'Leser_Name',
+  },
+  {
+    id: 'abteilung',
+    rel: 'Zuordnung',
+    attrs: ['Pers_Nr', 'Mitarbeiter_Name', 'Abteilung_ID'],
+    multi2: 'Ein Mitarbeiter kann mehreren Abteilungen angehören.',
+    multiAttr: 'Eine Abteilung kann mehrere Mitarbeiter_Namen haben.',
+    onlyOne: 'Eine Abteilung kann genau einem Mitarbeiter zugeordnet sein.',
+    multiAttrOf1: 'Ein Mitarbeiter kann mehrere Mitarbeiter_Namen haben.',
+    noun1: 'Mitarbeiter',
+    noun2: 'Abteilung',
+    nounA: 'Mitarbeiter_Name',
+  },
+];
+
+export function fdKey(r: Rnd, seen: string[] = []): MctItem {
+  const k = pickFresh(keyReadings, (x) => `fk:${x.id}`, seen, r);
+  const [a, b, c] = k.attrs;
+  const stmts: TfStatement[] = [
+    {
+      text: k.multi2,
+      truth: true,
+      why: `Der Schlüssel besteht aus ${a} und ${c} zusammen. Dieselbe ${a} darf daher mit mehreren Werten von ${c} vorkommen.`,
+    },
+    {
+      text: k.multiAttr,
+      truth: true,
+      why: `${c} bestimmt ${b} nicht. Zu einem Wert von ${c} gibt es mehrere Zeilen mit verschiedener ${a} und damit mit verschiedenem ${b}.`,
+    },
+    {
+      text: k.onlyOne,
+      truth: false,
+      why: `Zu einem Wert von ${c} dürfen mehrere Zeilen mit verschiedener ${a} gehören. Es ist also nicht auf einen Eintrag beschränkt.`,
+    },
+    {
+      text: k.multiAttrOf1,
+      truth: false,
+      why: `Die funktionale Abhängigkeit ${a} → ${b} legt fest: zu jeder ${a} gibt es genau einen Wert von ${b}.`,
+    },
+  ];
+  return {
+    kind: 'tf',
+    id: `mct-fdkey-${k.id}`,
+    src: `fk:${k.id}`,
+    chapter: '05',
+    points: 6,
+    d: {
+      intro: `Gegeben ist die Relation ${k.rel} ( ${a}, ${b}, ${c} )\nmit dem Primärschlüssel ( ${a}, ${c} )\nund der funktionalen Abhängigkeit ${a} → ${b}.`,
+      question: 'Welche der folgenden Aussagen sind für diese Relation richtig? Entscheiden Sie für jede Aussage.',
+      statements: shuffle(stmts, r),
+    },
+  };
+}
+
 /* ---------------- 6: Teiltransformationen ---------------- */
 
 function corrupt(rel: Relation, r: Rnd): Relation | null {
@@ -383,7 +476,7 @@ export function ddlRead(r: Rnd, seen: string[] = []): MctItem {
     id: `mct-ddl-${d.id}`,
     src: `dd:${d.id}`,
     chapter: '06',
-    points: 3,
+    points: 2,
     d: {
       intro: 'Es werden folgende Tabellen erstellt sowie ggf. modifiziert:',
       code: d.code,
@@ -444,7 +537,8 @@ export function specPick(r: Rnd, seen: string[] = []): MctItem {
  * Anteile der Fragetypen. Etwa 30 % sind SQL (DDL lesen, DML/DQL lesen), Kardinalitaeten (Kraehenfuss) bleiben bei 5 Fragen.
  * Bei 30 Fragen sind das 9 SQL-Fragen (30 %) und 5 Kardinalitaetsfragen, dazu alle Kapitel in der Reihenfolge der Skripte.
  */
-const MIX: Mix[] = [
+/** Aufbau bis v0.17.0 (30 Fragen); gespeicherte Klausuren damit weiter aufbauen, nur mit den neuen Punkten je Typ */
+const MIX_LEGACY: Mix[] = [
   { n30: 2, make: (r, s) => erPick(r, false, s) },
   { n30: 3, make: (r, s) => erPick(r, true, s) },
   { n30: 3, make: (r, s) => specPick(r, s) },
@@ -453,8 +547,27 @@ const MIX: Mix[] = [
   { n30: 5, make: (r, s) => relPick(r, s) },
   { n30: 3, make: (r, s) => erRel(r, s) },
   { n30: 2, make: (r, s) => ddlRead(r, s) },
-  { n30: 7, make: (r, s) => sqlRead(r, s) },
+  { n30: 7, make: (r, s) => ({ ...sqlRead(r, s), points: 2 }) },
 ];
+
+const MIX: Mix[] = [
+  { n30: 2, make: (r, s) => erPick(r, false, s) },
+  { n30: 2, make: (r, s) => erPick(r, true, s) },
+  { n30: 1, make: (r, s) => specPick(r, s) },
+  { n30: 1, make: (r) => nfPk(r) },
+  { n30: 1, make: (r, s) => fdKey(r, s) },
+  { n30: 1, make: (r) => nf3(r) },
+  { n30: 1, make: (r, s) => relPick(r, s) },
+  { n30: 2, make: (r, s) => erRel(r, s) },
+  { n30: 1, make: (r, s) => ddlRead(r, s) },
+  { n30: 4, make: (r, s) => ({ ...sqlRead(r, s), points: 2 }) },
+];
+
+/** Echter MCT 1: 16 Aufgaben, 55 Punkte, 28 Minuten (eine halbe Minute pro Punkt) */
+const MCT1_ITEMS = MIX.reduce((a, m) => a + m.n30, 0);
+const MCT1_POINTS = 55;
+const MCT1_MINUTES = 28;
+
 
 /* ---------------- MCT 2: Relationale Algebra, ACID, Wissensfragen ---------------- */
 
@@ -588,7 +701,7 @@ const MIX2: Mix[] = [
 
 /** Anzahl Fragen je Typ: bei 30 Fragen genau n30, sonst anteilig (Groesster-Rest-Verfahren), jeder Typ mindestens einmal, wenn die Anzahl reicht */
 export function mctCounts(n: number, mix: Mix[] = MIX): number[] {
-  const raw = mix.map((m) => (m.n30 * n) / 30);
+  const raw = mix.map((m) => (m.n30 * n) / mix.reduce((a, x) => a + x.n30, 0));
   const c = raw.map((x) => Math.floor(x + 1e-9));
   let rest = n - c.reduce((a, b) => a + b, 0);
   const order = raw.map((x, i) => [x - Math.floor(x + 1e-9), i]).sort((a, b) => b[0] - a[0]);
@@ -604,7 +717,7 @@ export function mctCounts(n: number, mix: Mix[] = MIX): number[] {
 }
 
 /** Fragen erzeugen, nach Skripten sortieren und auf die Gesamtpunktzahl bringen */
-function assemble(r: Rnd, avoid: string[], count: number, mix: Mix[], chapterOrder: string[], total: number): MctItem[] {
+function assemble(r: Rnd, avoid: string[], count: number, mix: Mix[], chapterOrder: string[], total?: number, flexOnly?: (it: MctItem) => boolean): MctItem[] {
   const seen = [...avoid];
   const out: MctItem[] = [];
   mctCounts(count, mix).forEach((n, t) => {
@@ -613,8 +726,8 @@ function assemble(r: Rnd, avoid: string[], count: number, mix: Mix[], chapterOrd
   // Reihenfolge wie in den Skripten, innerhalb eines Kapitels gemischt
   const ordered = chapterOrder.flatMap((ch) => shuffle(out.filter((it) => it.chapter === ch), r));
   // Rest der Gesamtpunktzahl auf die Tabellenfragen verteilen
-  const flex = ordered.filter((it) => it.kind === 'tf');
-  let diff = total - ordered.reduce((a, it) => a + it.points, 0);
+  const flex = ordered.filter((it) => it.kind === 'tf' && (!flexOnly || flexOnly(it)));
+  let diff = total === undefined ? 0 : total - ordered.reduce((a, it) => a + it.points, 0);
   for (let k = 0, guard = 0; diff !== 0 && flex.length && guard < 2000; k = (k + 1) % flex.length, guard++) {
     const step = diff > 0 ? 1 : -1;
     if (flex[k].points + step < 2) continue;
@@ -629,8 +742,25 @@ function assemble(r: Rnd, avoid: string[], count: number, mix: Mix[], chapterOrd
   });
 }
 
-/** MCT 1 mit `count` Fragen (eine pro Minute) und zwei Punkten je Frage (30 Fragen = 60 Punkte) */
-export const buildMct = (r: Rnd, avoid: string[] = [], count = 30): MctItem[] => assemble(r, avoid, count, MIX, ['02', '03', '04', '05', '06', 'SQL'], 2 * count);
+/**
+ * MCT 1 wie der echte Test: 16 Aufgaben, 55 Punkte, 28 Minuten (eine halbe Minute pro Punkt). Kardinalitaeten und einfache
+ * Auswahlfragen 1 Punkt, Primaerschluessel, Schluessel und 3NF je 6, Teiltransformationen 8, Code lesen ab 2 (der Rest bis 55 kommt dort drauf).
+ * `count` sind Minuten. `legacy`: Aufbau bis v0.17.0 (30 Fragen) mit den neuen Punkten je Typ.
+ */
+export const buildMct = (r: Rnd, avoid: string[] = [], count = MCT1_MINUTES, legacy = false): MctItem[] =>
+  legacy
+    ? assemble(r, avoid, count, MIX_LEGACY, ['02', '03', '04', '05', '06', 'SQL'])
+    : assemble(r, avoid, Math.round((count * MCT1_ITEMS) / MCT1_MINUTES), MIX, ['02', '03', '04', '05', '06', 'SQL'], Math.round((count * MCT1_POINTS) / MCT1_MINUTES), (it) => it.chapter === 'SQL' || it.chapter === '06');
 
-/** MCT 2 mit `count` Fragen und anderthalb Punkten je Frage (30 Fragen = 45 Punkte) */
-export const buildMct2 = (r: Rnd, avoid: string[] = [], count = 30): MctItem[] => assemble(r, avoid, count, MIX2, ['SQL', '08', '09', '10', '11'], Math.round(1.5 * count));
+/**
+ * MCT 2: 45 Punkte, eine halbe Minute pro Punkt = 23 Minuten (aufgerundet). Aufgabenzahl und Punkte stehen hier an einer Stelle und
+ * lassen sich anpassen, sobald der echte MCT 2 bekannt ist (die Typen und ihre Anteile sind in MIX2 oben; Punkte je Typ ueber `points`).
+ * `count` sind Minuten. `legacy`: Aufbau bis v0.17.0 (eine Frage pro Minute, 1,5 Punkte je Frage).
+ */
+const MCT2_ITEMS = MIX2.reduce((a, m) => a + m.n30, 0);
+const MCT2_POINTS = 45;
+const MCT2_MINUTES = 23;
+export const buildMct2 = (r: Rnd, avoid: string[] = [], count = MCT2_MINUTES, legacy = false): MctItem[] =>
+  legacy
+    ? assemble(r, avoid, count, MIX2, ['SQL', '08', '09', '10', '11'], Math.round(1.5 * count))
+    : assemble(r, avoid, Math.round((count * MCT2_ITEMS) / MCT2_MINUTES), MIX2, ['SQL', '08', '09', '10', '11'], Math.round((count * MCT2_POINTS) / MCT2_MINUTES));

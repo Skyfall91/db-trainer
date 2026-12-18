@@ -56,6 +56,8 @@ export type Answer =
 export interface ExamConfig {
   /** 'mct': Auswahlfragen wie im ILIAS-Test (eine Frage pro Minute), eine Frage pro Seite */
   format?: 'mct' | 'mct2';
+  /** MCT 1 und 2: 2 = Aufbau und Punkte wie der echte Test (ab v0.17.1); fehlt es, wird die Klausur wie frueher aufgebaut, aber neu gewichtet */
+  mctV?: 2;
   /** MCT: zuletzt benutzte Vorlagen (aelteste zuerst), damit Fragen nicht staendig wiederkommen */
   avoid?: string[];
   chapters: Chapter[];
@@ -110,7 +112,8 @@ function fresh<T>(list: T[], n: number, r: () => number, key: (t: T) => string, 
 
 export function buildExam(cfg: ExamConfig): ExamItem[] {
   const r = rng(cfg.seed);
-  if (cfg.format) return (cfg.format === 'mct2' ? buildMct2 : buildMct)(r, cfg.avoid, cfg.minutes > 0 ? cfg.minutes : 30);
+  if (cfg.format === 'mct') return buildMct(r, cfg.avoid, cfg.minutes > 0 ? cfg.minutes : cfg.mctV === 2 ? 28 : 30, cfg.mctV !== 2);
+  if (cfg.format) return buildMct2(r, cfg.avoid, cfg.minutes > 0 ? cfg.minutes : cfg.mctV === 2 ? 23 : 30, cfg.mctV !== 2);
   const f = (cfg.minutes || 60) / 60; // 0 = ohne Zeitlimit, Umfang wie bei 60 Minuten
   const n = (base: number) => Math.max(1, Math.round(base * f));
   const has = (c: Chapter) => cfg.chapters.includes(c);

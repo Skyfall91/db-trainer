@@ -54,7 +54,7 @@ export const en: Record<string, string> = {
   'Skript 09': 'Script 09',
   'Projektion, Selektion und Umbenennung: Anfragen als Ausdruck schreiben und das Ergebnis bestimmen.': 'Projection, selection and renaming: write queries as expressions and work out the result.',
   'Neuigkeiten': 'What\'s new',
-  'Neues Kapitel SQL-DQL 2 (Skript 10, Übung 8): WHERE-Operatoren, Datum und Joins mit 42 Aufgaben und 42 Wissensfragen. MCT 2 deckt jetzt die Skripte 07 bis 10 ab.': 'New chapter SQL-DQL 2 (script 10, exercise 8): WHERE operators, dates and joins with 42 exercises and 42 knowledge questions. MCT 2 now covers scripts 07 to 10.',
+  'MCT 1 wie der echte Test: 16 Aufgaben, 55 Punkte, 28 Minuten, neue Gewichtung und neuer Aufgabentyp „Schlüssel deuten“. MCT 2 mit halber Minute pro Punkt vorbereitet.': 'MCT 1 now mirrors the real test: 16 tasks, 55 points, 28 minutes, new weighting and a new task type “interpret keys”. MCT 2 prepared with half a minute per point.',
   'Neues Kapitel SQL-DQL 3 (Skript 11, Übung 9): Mengenoperatoren, Unterabfragen und EXISTS mit 39 Aufgaben und 30 Wissensfragen. MCT 2 deckt jetzt die Skripte 07 bis 11 ab.': 'New chapter SQL-DQL 3 (script 11, exercise 9): set operators, subqueries and EXISTS with 39 exercises and 30 knowledge questions. MCT 2 now covers scripts 07 to 11.',
   'Neues Fenster „Neuigkeiten“ auf der Startseite mit den letzten Änderungen.': 'New “What\'s new” box on the home page listing the latest changes.',
   'Skript 09 bis 11 · Übung 7 bis 9': 'Scripts 09 to 11 · Exercises 7 to 9',
