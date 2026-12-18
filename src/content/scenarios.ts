@@ -12,6 +12,7 @@ import { COWORKERS_A, COWORKERS_B, COWORKERS_RELATIONS, COWORKERS_SCHEMA } from 
 import { TIERHEIM_A, TIERHEIM_B, TIERHEIM_RELATIONS, TIERHEIM_SCHEMA, TIERHEIM_TABLES } from './scenarios/tierheim';
 import { ABGABEN_A, ABGABEN_B, ABGABEN_RELATIONS, ABGABEN_SCHEMA, ABGABEN_TABLES } from './scenarios/abgaben';
 import { AUTOHAUS_A, AUTOHAUS_B, AUTOHAUS_RELATIONS, AUTOHAUS_SCHEMA, AUTOHAUS_TABLES } from './scenarios/autohaus';
+import { SHOP_A, SHOP_B, SHOP_RELATIONS, SHOP_SCHEMA, SHOP_TABLES } from './scenarios/onlineshop';
 import { PROJEKTE_A, PROJEKTE_B, PROJEKTE_RELATIONS, PROJEKTE_SCHEMA } from './scenarios/projekte';
 
 export interface Scenario {
@@ -123,6 +124,17 @@ export const scenarios: Scenario[] = [
     dataB: AUTOHAUS_B,
     tables: AUTOHAUS_TABLES,
     relations: AUTOHAUS_RELATIONS,
+  },
+  {
+    id: 'onlineshop',
+    name: 'Onlineshop',
+    description: 'Produkte mit Preis und Lagermenge, Mitarbeitende, Kunden und ihre Bestellungen mit Bestell- und Lieferdatum.',
+    origin: 'Übung 9 (SELECT mit Mengenoperatoren und Unterabfragen)',
+    schema: SHOP_SCHEMA,
+    dataA: SHOP_A,
+    dataB: SHOP_B,
+    tables: SHOP_TABLES,
+    relations: SHOP_RELATIONS,
   },
   {
     id: 'marktplatz',

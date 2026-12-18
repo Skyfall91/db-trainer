@@ -90,7 +90,7 @@ function Setup({ onStart }: { onStart: (s: ExamState) => void }) {
           <span>
             MCT 2 (45 Punkte)
             <span className="block text-sm text-muted">
-              Gleiches Format wie MCT 1 zu den Skripten 07 bis 10: SQL-Skripte mit DML, COMMIT, ROLLBACK und SELECT beurteilen, ACID und Isolation, Relationale Algebra, WHERE-Operatoren, Datum und Joins. 30 Minuten = 30
+              Gleiches Format wie MCT 1 zu den Skripten 07 bis 11: SQL-Skripte mit DML, COMMIT, ROLLBACK und SELECT beurteilen, ACID und Isolation, Relationale Algebra, WHERE-Operatoren, Datum, Joins, Mengenoperatoren und Unterabfragen. 30 Minuten = 30
               Fragen = 45 Punkte.
             </span>
           </span>
@@ -150,7 +150,7 @@ function Setup({ onStart }: { onStart: (s: ExamState) => void }) {
           onStart({
             ...(format !== 'klausur' ? { format } : {}),
             avoid: loadSeen(),
-            chapters: format === 'mct' ? ['02', '03', '04', '05', '06', 'SQL'] : format === 'mct2' ? ['SQL', '08', '09', '10'] : chapters,
+            chapters: format === 'mct' ? ['02', '03', '04', '05', '06', 'SQL'] : format === 'mct2' ? ['SQL', '08', '09', '10', '11'] : chapters,
             minutes,
             allowRun: mct ? false : allowRun,
             seed: Math.floor(Math.random() * 2 ** 31),

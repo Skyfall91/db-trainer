@@ -14,7 +14,7 @@ import { acidTasks, scheduleTasks } from './content/transactions';
 import { topicById, topics } from './content/topics';
 
 /** Alle Kapitel in Reihenfolge (Standard + im Aufgabenpaket ergaenzte); wird in place erweitert */
-export const CHAPTERS: Chapter[] = ['01', '02', '03', '04', '05', '06', 'SQL', '08', '09', '10'];
+export const CHAPTERS: Chapter[] = ['01', '02', '03', '04', '05', '06', 'SQL', '08', '09', '10', '11'];
 
 /** Thema einer Beziehungs-Phrase: im ER-Trainer Krähenfuß, im Relationen-Trainer je nach Typ */
 export const erTopic = () => '02-kraehenfuss';
@@ -64,6 +64,7 @@ export const practiceHref: Record<string, string> = {
   '08': '#/transaktionen',
   '09': '#/algebra',
   '10': '#/dql',
+  '11': '#/dql',
 };
 
 /** Wo uebt man ein Thema? Bei reinen Wissensthemen: Fragen lernen zu diesem Thema */

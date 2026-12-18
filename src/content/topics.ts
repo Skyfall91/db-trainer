@@ -66,6 +66,11 @@ export const topics: Topic[] = [
   { id: '10-join', chapter: '10', title: 'Joins: Kreuzprodukt, Equi-Join, INNER JOIN', slides: 'kartesisches Produkt, Θ-Join, Equi-Join, INNER JOIN … ON, Präfixe und Aliase, mehrere Tabellen' },
   { id: '10-outer', chapter: '10', title: 'Outer Joins und weitere Join-Schreibweisen', slides: 'verlustbehaftet und verlustfrei, LEFT, RIGHT, FULL OUTER JOIN, NATURAL JOIN, Join in WHERE' },
 
+  // 11 SQL-DQL 3: Mengenoperatoren, Unterabfragen, EXISTS
+  { id: '11-mengen', chapter: '11', title: 'Mengenoperatoren: UNION, INTERSECT, MINUS', slides: 'Vereinigung, Schnittmenge, Differenz, UNION ALL, Vereinigungskonformität, Alias mit AS' },
+  { id: '11-unter', chapter: '11', title: 'Unterabfragen mit Vergleich, IN, ANY und ALL', slides: 'Sub-SELECT in WHERE und HAVING, skalare Unterabfrage, BETWEEN, ANY, ALL, IN, NOT IN und NULL' },
+  { id: '11-exists', chapter: '11', title: 'EXISTS und korrelierte Unterabfragen', slides: '[NOT] EXISTS, korrelierte Unterabfrage, Alias der äußeren Abfrage' },
+
   // SQL-DML/DQL
   { id: 'sql-select', chapter: 'SQL', title: 'SELECT, WHERE, ORDER BY', slides: 'Projektion, Selektion, Sortierung, LIKE, NULL' },
   { id: 'sql-funktionen', chapter: 'SQL', title: 'Zeilen- und Datumsfunktionen', slides: 'NVL, UPPER, TO_DATE, TO_CHAR' },

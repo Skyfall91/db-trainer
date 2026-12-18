@@ -55,6 +55,7 @@ INSERT INTO Kunde VALUES (3, 4, 'Bau GmbH Oberberg', 'info@bau-oberberg.example'
 INSERT INTO Kunde VALUES (4, 2, 'Julia Hoffmann', 'julia.hoffmann@mail.example', NULL, 'Bahnhofstr. 12, Siegen');
 INSERT INTO Kunde VALUES (5, 3, 'Max Berger', 'max.berger@mail.example', '0170-555', 'Lindenallee 3, Leverkusen');
 INSERT INTO Kunde VALUES (6, 2, 'Lena Fischer', 'lena.fischer@mail.example', '0170-666', 'Gartenweg 7, Wipperfürth');
+INSERT INTO Kunde VALUES (7, 5, 'Kevin Schmitz', 'kevin.schmitz@mail.example', NULL, 'Dörnerweg 4, Gummersbach');
 INSERT INTO Fahrzeug VALUES (1, 'Golf 8', 'VW', DATE '2024-01-01', 28500);
 INSERT INTO Fahrzeug VALUES (2, 'Passat Variant', 'VW', DATE '2023-01-01', 34900);
 INSERT INTO Fahrzeug VALUES (3, 'A4 Avant', 'Audi', DATE '2023-01-01', 36900);
@@ -77,11 +78,13 @@ INSERT INTO Verkaeufer VALUES (2, 'Daniel Kraft', '0221-2002', 'Gebrauchtwagen')
 INSERT INTO Verkaeufer VALUES (3, 'Eva Marx', '0221-2003', 'Gewerbe');
 INSERT INTO Verkaeufer VALUES (4, 'Tarek Aydin', '0221-2004', 'Neuwagen');
 INSERT INTO Verkaeufer VALUES (5, 'Fiona Wolf', '0221-2005', 'Gebrauchtwagen');
+INSERT INTO Verkaeufer VALUES (6, 'Gero Alt', NULL, 'Neuwagen');
 INSERT INTO Kunde VALUES (1, 1, 'Petra Lorenz', 'petra.lorenz@mail.example', '0171-111', 'Marktplatz 2, Köln');
-INSERT INTO Kunde VALUES (2, 1, 'Uwe Brandt', 'uwe.brandt@mail.example', NULL, 'Kirchweg 8, Bergisch Gladbach');
+INSERT INTO Kunde VALUES (2, 1, 'Uwe Brandt', 'uwe.brandt@mail.example', NULL, 'Kirchweg 8, Gummersbach');
 INSERT INTO Kunde VALUES (3, 3, 'Handwerk KG', 'kontakt@handwerk-kg.example', '02261-444', 'Werkstr. 4, Gummersbach');
 INSERT INTO Kunde VALUES (4, 2, 'Nina Albrecht', 'nina.albrecht@mail.example', '0171-444', 'Seeallee 1, Siegburg');
 INSERT INTO Kunde VALUES (5, 4, 'Oskar Jung', 'oskar.jung@mail.example', '0171-555', 'Waldstr. 6, Overath');
+INSERT INTO Kunde VALUES (6, 5, 'Mara Kunz', 'mara.kunz@mail.example', '0171-666', 'Hauptstr. 20, Gummersbach');
 INSERT INTO Fahrzeug VALUES (1, 'Polo', 'VW', DATE '2023-01-01', 21900);
 INSERT INTO Fahrzeug VALUES (2, 'Q5', 'Audi', DATE '2024-01-01', 52000);
 INSERT INTO Fahrzeug VALUES (3, 'i4', 'BMW', DATE '2025-01-01', 58900);
@@ -94,4 +97,5 @@ INSERT INTO Verkauf VALUES (3, 3, 2, 1, DATE '2025-07-14', 57000);
 INSERT INTO Verkauf VALUES (4, 4, 4, 2, DATE '2025-02-14', 9500);
 INSERT INTO Verkauf VALUES (5, 6, 5, 4, DATE '2025-06-01', 30800);
 INSERT INTO Verkauf VALUES (6, 5, 3, 3, DATE '2025-11-23', 15400);
+INSERT INTO Verkauf VALUES (7, 4, 6, 5, DATE '2025-12-02', 9400);
 `;

@@ -171,7 +171,59 @@ function maskNested(sql: string): string {
 const OPERAND = String.raw`(?:'[^']*'|(?:[\p{L}_][\p{L}\p{N}_$#]*\.)?[\p{L}_][\p{L}\p{N}_$#]*)`;
 const DATE_MINUS_SYSDATE = new RegExp(String.raw`(?<![\p{L}\p{N}_$#.'])(?:(${OPERAND})\s*-\s*date\('now'\)|date\('now'\)\s*-\s*(${OPERAND}))(?![\p{L}\p{N}_$#.(])`, 'giu');
 
+
+/** Oracle: Vergleich mit ANY/SOME/ALL gegen eine Unterabfrage; SQLite kennt das nicht. */
+function rewriteAnyAll(stmt: string): string {
+  const re = /(<=|>=|<>|!=|=|<|>)\s*(ANY|SOME|ALL)\s*\(/gi;
+  let out = stmt;
+  for (let guard = 0; guard < 20; guard++) {
+    const masked = maskStrings(out);
+    re.lastIndex = 0;
+    const m = re.exec(masked);
+    if (!m) break;
+    const open = m.index + m[0].length - 1;
+    let depth = 0;
+    let close = -1;
+    for (let i = open; i < masked.length; i++) {
+      if (masked[i] === '(') depth++;
+      else if (masked[i] === ')' && --depth === 0) {
+        close = i;
+        break;
+      }
+    }
+    if (close < 0) break;
+    const op = m[1] === '!=' ? '<>' : m[1];
+    const all = m[2].toUpperCase() === 'ALL';
+    const inner = out.slice(open + 1, close);
+    let repl: string;
+    if ((op === '=' && !all) || (op === '<>' && all)) {
+      repl = `${op === '=' ? 'IN' : 'NOT IN'} (${inner})`;
+    } else {
+      const sel = inner.match(/^\s*SELECT\s+(DISTINCT\s+)?/i);
+      const mi = maskStrings(inner);
+      const fromAt = (() => {
+        let d = 0;
+        for (let i = 0; i < mi.length; i++) {
+          if (mi[i] === '(') d++;
+          else if (mi[i] === ')') d--;
+          else if (d === 0 && /^\bFROM\b/i.test(mi.slice(i, i + 5)) && (i === 0 || /\W/.test(mi[i - 1]))) return i;
+        }
+        return -1;
+      })();
+      const agg = (op === '>' || op === '>=') === !all ? 'MIN' : 'MAX';
+      if (!sel || fromAt < 0 || op === '=' || op === '<>') throw new OracleError('Dieser Vergleich mit ANY oder ALL wird vom Trainer nicht unterstützt. Nutze IN, NOT IN oder einen Vergleich mit MIN/MAX.', 'ORA-00933');
+      const items = splitTopLevel(inner.slice(sel[0].length, fromAt));
+      if (items.length !== 1) throw new OracleError('Die Unterabfrage bei ANY oder ALL darf nur eine Spalte liefern.', 'ORA-00913');
+      const col = stripAlias(items[0].trim());
+      repl = `${op} (SELECT ${agg}(__c) FROM (SELECT ${sel[1] ?? ''}${col} AS __c ${inner.slice(fromAt)}))`;
+    }
+    out = out.slice(0, m.index) + repl + out.slice(close + 1);
+  }
+  return out;
+}
+
 export function rewriteQuery(stmt: string): string {
+  stmt = rewriteAnyAll(stmt);
   const masked = maskStrings(stmt);
   if (/\bLIMIT\s+\d+/i.test(masked))
     throw new OracleError('LIMIT gibt es in Oracle nicht. Nutze FETCH FIRST n ROWS ONLY.', 'ORA-00933');
