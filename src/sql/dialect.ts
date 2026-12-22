@@ -11,47 +11,78 @@ import { OracleError, splitTopLevel } from './oracle';
 
 const pad2 = (n: number) => String(n).padStart(2, '0');
 
-/** Wandelt einen Datumstext gemaess Oracle-Formatmaske in ISO (YYYY-MM-DD). */
-export function toDate(value: unknown, fmt: unknown = 'DD.MM.YYYY'): string | null {
+/**
+ * Wandelt einen Datumstext gemaess Oracle-Formatmaske in ISO (YYYY-MM-DD, mit Uhrzeit wenn die Maske HH enthaelt).
+ * Wie in Oracle: fehlt der Monat, gilt der aktuelle Monat; fehlt der Tag, gilt der 1.
+ */
+export function toDate(value: unknown, fmt: unknown = 'DD.MM.YYYY', withTime = false): string | null {
   if (value == null) return null;
   const s = String(value).trim();
   const f = String(fmt).toUpperCase();
   const order: string[] = [];
-  const pattern = f.replace(/YYYY|RRRR|YY|RR|DD|MM/g, (t) => {
+  const escape = f.replace(/[.\\^$*+?()[\]{}|]/g, (c) => (/[A-Z]/.test(c) ? c : `\\${c}`));
+  const pattern = escape.replace(/YYYY|RRRR|YY|RR|MM|DD|HH24|HH12|HH|MI|SS/g, (t) => {
     order.push(t);
-    return t.length === 4 ? '(\\d{4})' : '(\\d{1,2})';
+    return t.length === 4 && t !== 'HH24' && t !== 'HH12' ? '(\\d{4})' : '(\\d{1,2})';
   });
-  const m = s.match(new RegExp(`^${pattern.replace(/\./g, '\\.')}$`));
+  const m = s.match(new RegExp(`^${pattern}$`));
   if (!m) throw new Error(`TO_DATE: "${s}" passt nicht zur Formatmaske "${fmt}"`);
-  let y = 0,
-    mo = 0,
-    d = 0;
+  const now = new Date();
+  let y = now.getFullYear(),
+    mo = now.getMonth() + 1,
+    d = 1,
+    hh = 0,
+    mi = 0,
+    ss = 0;
   order.forEach((t, i) => {
     const v = Number(m[i + 1]);
     if (t === 'DD') d = v;
     else if (t === 'MM') mo = v;
+    else if (t === 'HH24' || t === 'HH12' || t === 'HH') hh = v;
+    else if (t === 'MI') mi = v;
+    else if (t === 'SS') ss = v;
     else y = t.length === 2 ? (v < 50 ? 2000 + v : 1900 + v) : v;
   });
-  if (mo < 1 || mo > 12 || d < 1 || d > 31) throw new Error('TO_DATE: ungültiges Datum');
-  return `${y}-${pad2(mo)}-${pad2(d)}`;
+  if (mo < 1 || mo > 12 || d < 1 || d > 31 || hh > 23 || mi > 59 || ss > 59) throw new Error('TO_DATE: ungültiges Datum');
+  const day = `${y}-${pad2(mo)}-${pad2(d)}`;
+  return withTime || /HH|MI|SS/.test(f) ? `${day} ${pad2(hh)}:${pad2(mi)}:${pad2(ss)}` : day;
 }
 
 export function toChar(value: unknown, fmt?: unknown): string | null {
   if (value == null) return null;
   const s = String(value);
-  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})(?: (\d{2}):(\d{2}):(\d{2}))?/);
   if (!fmt || !iso) return s;
   return String(fmt)
     .toUpperCase()
-    .replace(/YYYY|RRRR/g, iso[1])
-    .replace(/YY|RR/g, iso[1].slice(2))
-    .replace(/MM/g, iso[2])
-    .replace(/DD/g, iso[3]);
+    .replace(/YYYY|RRRR|YY|RR|MM|DD|HH24|HH12|HH|MI|SS/g, (t) => {
+      switch (t) {
+        case 'YYYY':
+        case 'RRRR':
+          return iso[1];
+        case 'YY':
+        case 'RR':
+          return iso[1].slice(2);
+        case 'MM':
+          return iso[2];
+        case 'DD':
+          return iso[3];
+        case 'HH24':
+          return iso[4] ?? '00';
+        case 'MI':
+          return iso[5] ?? '00';
+        case 'SS':
+          return iso[6] ?? '00';
+        default:
+          return pad2(((Number(iso[4] ?? 0) + 11) % 12) + 1);
+      }
+    });
 }
 
 export function registerOracleFunctions(db: Database) {
   db.create_function('NVL', (a: unknown, b: unknown) => (a == null ? b : a) as never);
   db.create_function('TO_DATE', (v: unknown, f: unknown) => toDate(v, f ?? 'DD.MM.YYYY') as never);
+  db.create_function('TO_TIMESTAMP', (v: unknown, f: unknown) => toDate(v, f ?? 'YYYY-MM-DD HH24:MI:SS', true) as never);
   db.create_function('TO_CHAR', (v: unknown, f: unknown) => toChar(v, f) as never);
   db.create_function('TO_NUMBER', (v: unknown) => (v == null ? null : Number(String(v).replace(',', '.'))) as never);
   db.create_function('LPAD', (s: unknown, n: unknown, c: unknown) =>
@@ -136,7 +167,63 @@ function maskNested(sql: string): string {
 
 /* ---------------- Umschreiben und Ablehnen ---------------- */
 
+/** Datum - SYSDATE und SYSDATE - Datum (Differenz in Tagen), SYSDATE +/- n Tage */
+const OPERAND = String.raw`(?:'[^']*'|(?:[\p{L}_][\p{L}\p{N}_$#]*\.)?[\p{L}_][\p{L}\p{N}_$#]*)`;
+const DATE_MINUS_SYSDATE = new RegExp(String.raw`(?<![\p{L}\p{N}_$#.'])(?:(${OPERAND})\s*-\s*date\('now'\)|date\('now'\)\s*-\s*(${OPERAND}))(?![\p{L}\p{N}_$#.(])`, 'giu');
+
+
+/** Oracle: Vergleich mit ANY/SOME/ALL gegen eine Unterabfrage; SQLite kennt das nicht. */
+function rewriteAnyAll(stmt: string): string {
+  const re = /(<=|>=|<>|!=|=|<|>)\s*(ANY|SOME|ALL)\s*\(/gi;
+  let out = stmt;
+  for (let guard = 0; guard < 20; guard++) {
+    const masked = maskStrings(out);
+    re.lastIndex = 0;
+    const m = re.exec(masked);
+    if (!m) break;
+    const open = m.index + m[0].length - 1;
+    let depth = 0;
+    let close = -1;
+    for (let i = open; i < masked.length; i++) {
+      if (masked[i] === '(') depth++;
+      else if (masked[i] === ')' && --depth === 0) {
+        close = i;
+        break;
+      }
+    }
+    if (close < 0) break;
+    const op = m[1] === '!=' ? '<>' : m[1];
+    const all = m[2].toUpperCase() === 'ALL';
+    const inner = out.slice(open + 1, close);
+    let repl: string;
+    if ((op === '=' && !all) || (op === '<>' && all)) {
+      repl = `${op === '=' ? 'IN' : 'NOT IN'} (${inner})`;
+    } else {
+      const sel = inner.match(/^\s*SELECT\s+(DISTINCT\s+)?/i);
+      const mi = maskStrings(inner);
+      const fromAt = (() => {
+        let d = 0;
+        for (let i = 0; i < mi.length; i++) {
+          if (mi[i] === '(') d++;
+          else if (mi[i] === ')') d--;
+          else if (d === 0 && /^\bFROM\b/i.test(mi.slice(i, i + 5)) && (i === 0 || /\W/.test(mi[i - 1]))) return i;
+        }
+        return -1;
+      })();
+      const agg = (op === '>' || op === '>=') === !all ? 'MIN' : 'MAX';
+      if (!sel || fromAt < 0 || op === '=' || op === '<>') throw new OracleError('Dieser Vergleich mit ANY oder ALL wird vom Trainer nicht unterstützt. Nutze IN, NOT IN oder einen Vergleich mit MIN/MAX.', 'ORA-00933');
+      const items = splitTopLevel(inner.slice(sel[0].length, fromAt));
+      if (items.length !== 1) throw new OracleError('Die Unterabfrage bei ANY oder ALL darf nur eine Spalte liefern.', 'ORA-00913');
+      const col = stripAlias(items[0].trim());
+      repl = `${op} (SELECT ${agg}(__c) FROM (SELECT ${sel[1] ?? ''}${col} AS __c ${inner.slice(fromAt)}))`;
+    }
+    out = out.slice(0, m.index) + repl + out.slice(close + 1);
+  }
+  return out;
+}
+
 export function rewriteQuery(stmt: string): string {
+  stmt = rewriteAnyAll(stmt);
   const masked = maskStrings(stmt);
   if (/\bLIMIT\s+\d+/i.test(masked))
     throw new OracleError('LIMIT gibt es in Oracle nicht. Nutze FETCH FIRST n ROWS ONLY.', 'ORA-00933');
@@ -147,6 +234,7 @@ export function rewriteQuery(stmt: string): string {
     );
   return outsideStrings(stmt, (p) =>
     p
+      .replace(/\bSYSDATE\s*([-+])\s*(\d+)\b/gi, "date('now', '$1$2 days')")
       .replace(/\bSYSDATE\b/gi, "date('now')")
       // Oracle teilt immer als Dezimalzahl (7 / 2 = 3,5), SQLite teilt zwei ganze Zahlen ganzzahlig
       .replace(/(?<![*/])\/(?![*/])/g, ' * 1.0 / ')
@@ -154,10 +242,11 @@ export function rewriteQuery(stmt: string): string {
       .replace(/\bFETCH\s+(?:FIRST|NEXT)\s+(\d+)\s+ROWS?\s+ONLY\b/gi, 'LIMIT $1')
       .replace(/\bOFFSET\s+(\d+)\s+ROWS?\b/gi, 'OFFSET $1'),
   )
-    .replace(/\bDATE\s+('\d{4}-\d{2}-\d{2}')/gi, '$1')
-    // EXTRACT(YEAR|MONTH|DAY FROM datum) gibt es in SQLite nicht
-    .replace(/\bEXTRACT\s*\(\s*(YEAR|MONTH|DAY)\s+FROM\s+((?:[^()]|\([^()]*\))+?)\s*\)/gi, (_m, unit: string, expr: string) =>
-      `CAST(strftime('${{ YEAR: '%Y', MONTH: '%m', DAY: '%d' }[unit.toUpperCase() as 'YEAR']}', ${expr}) AS INTEGER)`,
+    .replace(/\b(?:DATE|TIMESTAMP)\s+('\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2}:\d{2})?')/gi, '$1')
+    .replace(DATE_MINUS_SYSDATE, (_m, a: string, b: string) => (a ? `(julianday(${a}) - julianday(date('now')))` : `(julianday(date('now')) - julianday(${b}))`))
+    // EXTRACT(YEAR|MONTH|DAY|HOUR|MINUTE|SECOND FROM datum) gibt es in SQLite nicht
+    .replace(/\bEXTRACT\s*\(\s*(YEAR|MONTH|DAY|HOUR|MINUTE|SECOND)\s+FROM\s+((?:[^()]|\([^()]*\))+?)\s*\)/gi, (_m, unit: string, expr: string) =>
+      `CAST(strftime('${{ YEAR: '%Y', MONTH: '%m', DAY: '%d', HOUR: '%H', MINUTE: '%M', SECOND: '%S' }[unit.toUpperCase() as 'YEAR']}', ${expr}) AS INTEGER)`,
     )
     // Oracle erlaubt einen Alias ohne AS auch bei UPDATE und DELETE: UPDATE Hersteller h SET ...
     .replace(/^(\s*UPDATE\s+[\p{L}_][\p{L}\p{N}_$#]*)\s+(?!SET\b)([\p{L}_][\p{L}\p{N}_$#]*)\s+SET\b/iu, '$1 AS $2 SET')

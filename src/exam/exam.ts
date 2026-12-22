@@ -58,6 +58,8 @@ export interface ExamConfig {
   format?: 'mct' | 'mct2';
   /** MCT: Fragen nach Kapiteln oder kapiteluebergreifend mischen */
   mctOrder?: 'chapter' | 'mixed';
+  /** 2 = Aufbau und Punkte wie der aktuelle echte Test. */
+  mctV?: 2;
   /** Automatisch bewertete Fallfragen in die reguläre Probeklausur aufnehmen. */
   includeCases?: boolean;
   /** MCT: zuletzt benutzte Vorlagen (aelteste zuerst), damit Fragen nicht staendig wiederkommen */
@@ -125,7 +127,10 @@ function shuffleMcAnswers(q: McQuestion, r: () => number): McQuestion {
 
 export function buildExam(cfg: ExamConfig): ExamItem[] {
   const r = rng(cfg.seed);
-  if (cfg.format) return (cfg.format === 'mct2' ? buildMct2 : buildMct)(r, cfg.avoid, cfg.minutes > 0 ? cfg.minutes : 30, cfg.mctOrder);
+  if (cfg.format === 'mct')
+    return buildMct(r, cfg.avoid, cfg.minutes > 0 ? cfg.minutes : cfg.mctV === 2 ? 28 : 30, cfg.mctV !== 2, cfg.mctOrder);
+  if (cfg.format)
+    return buildMct2(r, cfg.avoid, cfg.minutes > 0 ? cfg.minutes : cfg.mctV === 2 ? 23 : 30, cfg.mctV !== 2, cfg.mctOrder);
   const f = (cfg.minutes || 60) / 60; // 0 = ohne Zeitlimit, Umfang wie bei 60 Minuten
   const n = (base: number) => Math.max(1, Math.round(base * f));
   const has = (c: Chapter) => cfg.chapters.includes(c);
@@ -145,7 +150,7 @@ export function buildExam(cfg: ExamConfig): ExamItem[] {
   if (has('06'))
     for (const ex of fresh(ddlExercises, n(1), r, (x) => `ddl:${x.id}`, seen)) items.push({ kind: 'ddl', id: `ddl:${ex.id}`, chapter: '06', points: 6, ex });
   if (has('SQL')) {
-    for (const ex of fresh(dqlExercises.filter((e) => e.level > 1 && topicById(e.topicId)?.chapter !== '09'), n(2), r, (x) => `sql:${x.id}`, seen))
+    for (const ex of fresh(dqlExercises.filter((e) => e.level > 1 && !['09', '10', '11'].includes(topicById(e.topicId)?.chapter ?? '')), n(2), r, (x) => `sql:${x.id}`, seen))
       items.push({ kind: 'sql', id: `sql:${ex.id}`, chapter: 'SQL', points: 4, ex });
     for (const ex of fresh(dmlExercises, n(1), r, (x) => `sql:${x.id}`, seen)) items.push({ kind: 'sql', id: `sql:${ex.id}`, chapter: 'SQL', points: 4, ex });
   }
@@ -153,6 +158,14 @@ export function buildExam(cfg: ExamConfig): ExamItem[] {
   if (has('09'))
     for (const ex of fresh(dqlExercises.filter((e) => topicById(e.topicId)?.chapter === '09'), n(2), r, (x) => `sql:${x.id}`, seen))
       items.push({ kind: 'sql', id: `sql:${ex.id}`, chapter: '09', points: 4, ex });
+  // Kapitel 10 (SQL-DQL 2): WHERE-Operatoren, Datum und Joins nach Skript 10 und dem 8. Uebungsblatt
+  if (has('10'))
+    for (const ex of fresh(dqlExercises.filter((e) => topicById(e.topicId)?.chapter === '10'), n(2), r, (x) => `sql:${x.id}`, seen))
+      items.push({ kind: 'sql', id: `sql:${ex.id}`, chapter: '10', points: 4, ex });
+  // Kapitel 11 (SQL-DQL 3): Mengenoperatoren, Unterabfragen und EXISTS nach Skript 11 und dem 9. Uebungsblatt
+  if (has('11'))
+    for (const ex of fresh(dqlExercises.filter((e) => topicById(e.topicId)?.chapter === '11'), n(2), r, (x) => `sql:${x.id}`, seen))
+      items.push({ kind: 'sql', id: `sql:${ex.id}`, chapter: '11', points: 4, ex });
   // Wissensfragen reihum ueber Kapitel und innerhalb eines Kapitels ueber die Themen
   // der Folien verteilt: jedes gewaehlte Kapitel kommt mindestens einmal vor.
   // Wissensfragen sind in echten Klausuren selten: etwa jede zehnte Aufgabe (1 von 10)

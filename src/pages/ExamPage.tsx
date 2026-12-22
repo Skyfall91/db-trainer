@@ -79,7 +79,7 @@ const mctReplayAvoid = (values: string[]) => values.filter((x) => /^(ph:|tt:|sp:
 
 const btn = 'rounded-lg bg-brand px-4 py-2 font-semibold text-brand-contrast disabled:opacity-50';
 const btnGhost = 'rounded-lg border border-line bg-surface px-4 py-2 font-semibold';
-const allChapters = () => (Object.keys(CHAPTER_NAME) as Chapter[]).filter((chapter) => chapter !== '10');
+const allChapters = () => Object.keys(CHAPTER_NAME) as Chapter[];
 
 /* ======================= Start ======================= */
 
@@ -104,22 +104,21 @@ function Setup({ onStart }: { onStart: (s: ExamState) => void }) {
           </span>
         </label>
         <label className="mt-2 flex items-start gap-2">
-          <input type="radio" className="mt-1" name="fmt" checked={format === 'mct'} onChange={() => (setFormat('mct'), setMinutes(30))} />
+          <input type="radio" className="mt-1" name="fmt" checked={format === 'mct'} onChange={() => (setFormat('mct'), setMinutes(28))} />
           <span>
             MCT 1
             <span className="block text-sm text-muted">
-              Eine Auswahlfrage pro Minute (30 Minuten = 30 Fragen), eine Frage pro Seite, mit Zurück und Weiter: ER-Modell wählen, Primärschlüssel sowie 2NF und 3NF beurteilen,
-              Relationenmodell, Teiltransformationen sowie DDL- und SQL-Code lesen (etwa 30 % SQL). Je 2 Punkte pro Frage (30 Minuten = 60 Punkte), kein eigener Code.
+              Wie im echten MCT: 16 Aufgaben, eine pro Seite, mit Zurück und Weiter, 55 Punkte in 28 Minuten (eine halbe Minute pro Punkt). Kardinalitäten und
+              einfache Auswahlfragen 1 Punkt, Code lesen ab 2, Primärschlüssel, Schlüssel und 3NF je 6, Teiltransformationen 8. Kein eigener Code.
             </span>
           </span>
         </label>
         <label className="mt-2 flex items-start gap-2">
-          <input type="radio" className="mt-1" name="fmt" checked={format === 'mct2'} onChange={() => (setFormat('mct2'), setMinutes(30))} />
+          <input type="radio" className="mt-1" name="fmt" checked={format === 'mct2'} onChange={() => (setFormat('mct2'), setMinutes(23))} />
           <span>
             MCT 2 (45 Punkte)
             <span className="block text-sm text-muted">
-              Gleiches Format wie MCT 1 zu den Skripten 07 bis 09: SQL-Skripte mit DML, COMMIT, ROLLBACK und SELECT beurteilen, ACID und Isolation, Relationale Algebra. 30 Minuten = 30
-              Fragen = 45 Punkte.
+              Gleiches Format wie MCT 1 zu den Skripten 07 bis 11: SQL-Skripte mit DML, COMMIT, ROLLBACK und SELECT beurteilen, ACID und Isolation, Relationale Algebra, WHERE-Operatoren, Datum, Joins, Mengenoperatoren und Unterabfragen. 45 Punkte in 23 Minuten (eine halbe Minute pro Punkt), 30 Fragen.
             </span>
           </span>
         </label>
@@ -168,9 +167,12 @@ function Setup({ onStart }: { onStart: (s: ExamState) => void }) {
           value={minutes}
           onChange={(e) => setMinutes(Number(e.target.value))}
         >
-          {mct && <option value={20}>20 Minuten (knapp)</option>}
-          {mct && <option value={30}>30 Minuten (wie im Test)</option>}
-          {mct && <option value={45}>45 Minuten (mit Reserve)</option>}
+          {format === 'mct' && <option value={14}>14 Minuten (knapp)</option>}
+          {format === 'mct' && <option value={28}>28 Minuten (wie im Test)</option>}
+          {format === 'mct' && <option value={42}>42 Minuten (mit Reserve)</option>}
+          {format === 'mct2' && <option value={12}>12 Minuten (knapp)</option>}
+          {format === 'mct2' && <option value={23}>23 Minuten (wie im Test)</option>}
+          {format === 'mct2' && <option value={35}>35 Minuten (mit Reserve)</option>}
           {!mct && <option value={30}>30 Minuten (kurz)</option>}
           {!mct && <option value={60}>60 Minuten</option>}
           {!mct && <option value={90}>90 Minuten (lang)</option>}
@@ -204,10 +206,12 @@ function Setup({ onStart }: { onStart: (s: ExamState) => void }) {
         disabled={!mct && chapters.length === 0}
         onClick={() =>
           onStart({
-            ...(format !== 'klausur' ? { format, mctOrder } : {}),
+            ...(format !== 'klausur' ? { format } : {}),
+            ...(format !== 'klausur' ? { mctV: 2 as const } : {}),
+            ...(format !== 'klausur' ? { mctOrder } : {}),
             includeCases: !mct && includeCases,
             avoid: loadSeen(),
-            chapters: format === 'mct' ? ['02', '03', '04', '05', '06', 'SQL'] : format === 'mct2' ? ['SQL', '08', '09'] : chapters,
+            chapters: format === 'mct' ? ['02', '03', '04', '05', '06', 'SQL'] : format === 'mct2' ? ['SQL', '08', '09', '10', '11'] : chapters,
             minutes,
             allowRun: mct ? false : allowRun,
             seed: Math.floor(Math.random() * 2 ** 31),
@@ -710,7 +714,7 @@ export function ExamPage({ archiveId }: { archiveId?: string }) {
   const [confirm, setConfirm] = useState(false);
   const [step, setStep] = useState(0);
   const { SQL } = useSql();
-  const built = useMemo(() => (state ? buildExam(state) : []), [state?.seed, state?.chapters.join(), state?.minutes, state?.format, state?.includeCases, state?.avoid?.join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const built = useMemo(() => (state ? buildExam(state) : []), [state?.seed, state?.chapters.join(), state?.minutes, state?.format, state?.mctV, state?.mctOrder, state?.includeCases, state?.avoid?.join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const items = useMemo(() => (archived ? built.filter((i) => archived.results[i.id]) : built), [built, archived]);
   const running = !!state && !state.submittedAt;
   const now = useNow(running);

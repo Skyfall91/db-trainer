@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { en } from './i18n.en';
 
@@ -11,7 +12,7 @@ const files = (dir: string): string[] =>
 
 describe('Englische Oberflaeche', () => {
   const used = new Set<string>();
-  for (const f of files(new URL('.', import.meta.url).pathname))
+  for (const f of files(fileURLToPath(new URL('.', import.meta.url))))
     for (const m of readFileSync(f, 'utf8').matchAll(/\b[tL]\(\s*'((?:[^'\\]|\\.)*)'/g)) used.add(m[1].replace(/\\'/g, "'"));
 
   it('jeder im Code mit t(…) markierte Text hat eine englische Fassung', () => {

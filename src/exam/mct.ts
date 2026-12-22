@@ -1,15 +1,14 @@
-// MCT-Format: eine Auswahlfrage pro Seite, eine Frage pro Minute (30 Minuten = 30 Fragen).
+// MCT-Format wie im ILIAS-Test der Vorlesung: eine Auswahlfrage pro Seite, bei MCT 2 23 Minuten = 30 Fragen = 45 Punkte, bei MCT 1 gewichtet wie der echte Test (28 Minuten = 16 Aufgaben = 55 Punkte).
 // Die Fragetypen:
 //   1. ER-Modell zu einer Anforderung waehlen        (1 P.)
 //   2. ER-Modell mit mehreren Entitaeten waehlen     (4 P.)
 //   3. Primaerschluessel aus Abhaengigkeiten ableiten (6 P., richtig/falsch je Attribut)
-//   4. Relationen auf 2. Normalform pruefen           (6 P., richtig/falsch je Relation)
-//   5. Relationen auf 3. Normalform pruefen           (6 P., richtig/falsch je Relation)
-//   6. Relationenmodell zu einem ERD waehlen          (1 P.)
-//   7. Teiltransformationen ERD -> Relationen         (8 P., richtig/falsch)
-//   8. DDL-Code lesen und beurteilen                  (3 P., richtig/falsch)
-//   9. SQL-DML/DQL-Skript lesen und beurteilen        (3 P., richtig/falsch)
-// DDL und SQL-DML/DQL machen zusammen 9 von 30 Fragen aus; Kardinalitaeten bleiben bei 5.
+//   4. Relationen auf 3. Normalform pruefen           (6 P., richtig/falsch je Relation)
+//   5. Relationenmodell zu einem ERD waehlen          (1 P.)
+//   6. Teiltransformationen ERD -> Relationen         (8 P., richtig/falsch)
+//   7. DDL-Code lesen und beurteilen                  (3 P., richtig/falsch)
+//   8. SQL-DML/DQL-Skript lesen und beurteilen        (3 P., richtig/falsch)
+// Etwa 30 % der Fragen sind SQL (7 und 8), Kardinalitaeten (1 und 2) bleiben bei 5 von 30.
 // Alles wird aus den vorhandenen Inhalten erzeugt; die Wahrheit ist berechnet, nicht von Hand geraten.
 
 import { ACID_NAME, acidTasks, type AcidLetter } from '../content/transactions';
@@ -76,8 +75,8 @@ interface MctBase {
   href?: string;
 }
 export type MctItem =
-  | (MctBase & { kind: 'pick'; chapter: '02' | '03' | '04' | '08' | '09' | 'SQL'; d: PickData })
-  | (MctBase & { kind: 'tf'; chapter: '02' | '04' | '05' | '06' | '08' | '09' | 'SQL'; d: TfData });
+  | (MctBase & { kind: 'pick'; chapter: '02' | '03' | '04' | '08' | '09' | '10' | '11' | 'SQL'; d: PickData })
+  | (MctBase & { kind: 'tf'; chapter: '02' | '04' | '05' | '06' | '08' | '09' | '10' | '11' | 'SQL'; d: TfData });
 
 /* ---------------- Zufall ---------------- */
 
@@ -171,7 +170,7 @@ export function erPick(r: Rnd, multi: boolean, seen: string[] = []): MctItem {
     id: `mct-ertext-${t.id}`,
     src: `tt:${t.id}`,
     chapter: '02',
-    points: 4,
+    points: 1,
     d: {
       scenario: t.text,
       question: 'Welches der folgenden ER-Modelle gibt diesen Sachverhalt korrekt wieder?',
@@ -240,41 +239,33 @@ export function relPick(r: Rnd, seen: string[] = []): MctItem {
 const spName = (n: number) => `Sp_${n}`;
 const fdText = (f: Fd) => `${f.lhs.join(', ')} → ${f.rhs.join(', ')}`;
 
-export function nfPk(r: Rnd, seen: string[] = []): Extract<MctItem, { kind: 'tf' }> {
-  const templates: ((vars: string[]) => Fd[])[] = [
-    ([k1, k2, a, b, c]) => [{ lhs: [k1, k2], rhs: [a, b] }, { lhs: [k2], rhs: [c] }, { lhs: [a], rhs: [b] }],
-    ([k1, k2, a, b, c]) => [{ lhs: [k1, k2], rhs: [a] }, { lhs: [a], rhs: [b] }, { lhs: [k1], rhs: [c] }],
-    ([k1, k2, a, b, c]) => [{ lhs: [k1, k2], rhs: [a, b, c] }, { lhs: [a], rhs: [b] }],
-    ([k1, k2, a, b, c]) => [{ lhs: [k2, k1], rhs: [c, a] }, { lhs: [c], rhs: [b] }],
-    ([k1, k2, a, b, c]) => [{ lhs: [k1], rhs: [k2, a] }, { lhs: [a], rhs: [b] }, { lhs: [b], rhs: [c] }],
-    ([k1, k2, a, b, c]) => [{ lhs: [k1, k2], rhs: [b] }, { lhs: [k2, a], rhs: [c] }],
-  ];
-  const templateIndex = pickFresh(templates.map((_, i) => i), (i) => `nfpk-template:${i}`, seen, r);
+export function nfPk(r: Rnd, _seen: string[] = []): Extract<MctItem, { kind: 'tf' }> {
   const nums = shuffle([11, 12, 13, 14, 15, 16, 17, 18, 19], r).slice(0, 5).map(spName);
-  const fds = shuffle(templates[templateIndex](nums), r);
+  const [k1, k2, a, b, c] = nums;
+  const templates: Fd[][] = [
+    [{ lhs: [k1, k2], rhs: [a, b] }, { lhs: [k2], rhs: [c] }, { lhs: [a], rhs: [b] }],
+    [{ lhs: [k1, k2], rhs: [a] }, { lhs: [a], rhs: [b] }, { lhs: [k1], rhs: [c] }],
+    [{ lhs: [k1, k2], rhs: [a, b, c] }, { lhs: [a], rhs: [b] }],
+    [{ lhs: [k2, k1], rhs: [c, a] }, { lhs: [c], rhs: [b] }],
+  ];
+  const fds = shuffle(sample(templates, r), r);
   const attrs = shuffle(nums, r);
   const key = candidateKeys(attrs, fds)[0];
-  const stmts: TfStatement[] = attrs.map((x) => ({
+  const keyAttrs = attrs.filter((x) => key.includes(x));
+  const others = attrs.filter((x) => !key.includes(x));
+  const shown = shuffle([sample(keyAttrs, r), ...shuffle(others, r).slice(0, 2)], r);
+  const stmts: TfStatement[] = shown.map((x) => ({
     text: x,
     truth: key.includes(x),
     why: key.includes(x)
       ? `${x} wird für den Schlüssel gebraucht: ohne ${x} lässt sich nicht jedes Attribut bestimmen.`
       : `${x} ist bereits durch den Schlüssel (${key.join(', ')}) bestimmt und gehört nicht dazu.`,
   }));
-  const wrongKeys = [...Array(1 << attrs.length).keys()]
-    .slice(1)
-    .map((mask) => attrs.filter((_, i) => mask & (1 << i)))
-    .filter((candidate) => candidate.length === key.length && candidate.some((x) => !key.includes(x)));
-  const wrongKey = sample(wrongKeys, r);
-  stmts.push({
-    text: `Der Primärschlüssel besteht genau aus (${wrongKey.join(', ')}).`,
-    truth: false,
-    why: `Diese Attributmenge bestimmt nicht alle Spalten. Der minimale Schlüssel ist (${key.join(', ')}).`,
-  });
+  stmts.push({ text: 'Der Primärschlüssel lässt sich aus diesen Angaben nicht ableiten.', truth: false, why: `Die Hülle von (${key.join(', ')}) enthält alle Attribute, der Schlüssel ist ableitbar.` });
   return {
     kind: 'tf',
-    id: `mct-nfpk-${templateIndex}-${nums.join('')}`,
-    src: `nfpk:${templateIndex}:${nums.join('')}`,
+    id: `mct-nfpk-${nums.join('')}`,
+    src: `nf:${nums.join('')}`,
     chapter: '05',
     points: 6,
     d: {
@@ -313,9 +304,7 @@ export function nf2(r: Rnd, seen: string[] = []): Extract<MctItem, { kind: 'tf' 
     const truths = chosen.map((attrs) => is2NF(attrs, fds));
     if (truths.some(Boolean) && truths.some((ok) => !ok)) break;
   }
-  if (!chosen.some((attrs) => is2NF(attrs, fds)) || !chosen.some((attrs) => !is2NF(attrs, fds))) {
-    chosen = [pool[0], pool[1], pool[5], pool[3]];
-  }
+  if (!chosen.some((attrs) => is2NF(attrs, fds)) || !chosen.some((attrs) => !is2NF(attrs, fds))) chosen = [pool[0], pool[1], pool[5], pool[3]];
   const stmts: TfStatement[] = chosen.map((attrs, i) => {
     const violation = violation2NF(attrs, fds);
     const key = candidateKeys(attrs, fds)[0];
@@ -343,16 +332,10 @@ export function nf2(r: Rnd, seen: string[] = []): Extract<MctItem, { kind: 'tf' 
   };
 }
 
-export function nf3(r: Rnd, seen: string[] = []): MctItem {
+export function nf3(r: Rnd): MctItem {
   const nums = shuffle([11, 12, 13, 14, 15, 16, 17, 18, 19], r).slice(0, 5).map(spName);
   const [y, x, z, w, v] = nums;
-  const templates: ((vars: string[]) => Fd[])[] = [
-    ([key, a, b, c, d]) => [{ lhs: [a], rhs: [b] }, { lhs: [c], rhs: [d] }, { lhs: [key], rhs: [b, a, d, c] }],
-    ([key, a, b, c, d]) => [{ lhs: [a], rhs: [c] }, { lhs: [c], rhs: [d] }, { lhs: [key], rhs: [b, a, c, d] }],
-    ([key, a, b, c, d]) => [{ lhs: [a], rhs: [b] }, { lhs: [b], rhs: [c] }, { lhs: [c], rhs: [d] }, { lhs: [key], rhs: [a] }],
-  ];
-  const templateIndex = pickFresh(templates.map((_, i) => i), (i) => `nf3-template:${i}`, seen, r);
-  const fds = shuffle(templates[templateIndex]([y, x, z, w, v]), r);
+  const fds: Fd[] = [{ lhs: [x], rhs: [z] }, { lhs: [w], rhs: [v] }, { lhs: [y], rhs: [z, x, v, w] }];
   const all = [z, x, y, w, v];
   const pool: string[][] = [
     all,
@@ -384,14 +367,107 @@ export function nf3(r: Rnd, seen: string[] = []): MctItem {
   });
   return {
     kind: 'tf',
-    id: `mct-nf3-${templateIndex}-${nums.join('')}`,
-    src: `nf3-template:${templateIndex}`,
+    id: `mct-nf3-${nums.join('')}`,
+    src: `nf:${nums.join('')}`,
     chapter: '05',
     points: 6,
     d: {
       intro: `Betrachten Sie eine Relation R ( ${all.join(', ')} )\nmit dem Primärschlüssel ${y}\nund den folgenden funktionalen Abhängigkeiten:\n${fds.map(fdText).join('\n')}`,
       question: 'Welche Relationen gehören zur 3. Normalform?',
       statements: stmts,
+    },
+  };
+}
+
+/* ---------------- Schluessel und Abhaengigkeit deuten ---------------- */
+
+interface KeyReading {
+  id: string;
+  rel: string;
+  attrs: [string, string, string]; // Schluesselteil 1 (bestimmt das Attribut), abhaengiges Attribut, Schluesselteil 2
+  multi2: string; // "Ein <Teil 1> kann ..."
+  multiAttr: string; // "<Teil 2> kann mehrere <Attribut> haben"
+  onlyOne: string; // falsche Aussage: Teil 2 nur von einem Teil 1
+  multiAttrOf1: string; // falsche Aussage: Teil 1 mit mehreren Attributen
+  noun1: string;
+  noun2: string;
+  nounA: string;
+}
+
+const keyReadings: KeyReading[] = [
+  {
+    id: 'studieren',
+    rel: 'Studieren',
+    attrs: ['Matrikelnummer', 'Nachname', 'Studiengang'],
+    multi2: 'Ein Studierender kann mehrere Studiengänge absolvieren.',
+    multiAttr: 'Ein Studiengang kann mehrere Nachnamen haben.',
+    onlyOne: 'Ein Studiengang kann von genau einem Studierenden belegt werden.',
+    multiAttrOf1: 'Ein Studierender kann mehrere Nachnamen haben.',
+    noun1: 'Studierender',
+    noun2: 'Studiengang',
+    nounA: 'Nachname',
+  },
+  {
+    id: 'leihen',
+    rel: 'Ausleihe',
+    attrs: ['Leser_Nr', 'Leser_Name', 'Buch_ID'],
+    multi2: 'Ein Leser kann mehrere Bücher ausleihen.',
+    multiAttr: 'Ein Buch kann mehrere Leser_Namen haben.',
+    onlyOne: 'Ein Buch kann von genau einem Leser ausgeliehen werden.',
+    multiAttrOf1: 'Ein Leser kann mehrere Leser_Namen haben.',
+    noun1: 'Leser',
+    noun2: 'Buch',
+    nounA: 'Leser_Name',
+  },
+  {
+    id: 'abteilung',
+    rel: 'Zuordnung',
+    attrs: ['Pers_Nr', 'Mitarbeiter_Name', 'Abteilung_ID'],
+    multi2: 'Ein Mitarbeiter kann mehreren Abteilungen angehören.',
+    multiAttr: 'Eine Abteilung kann mehrere Mitarbeiter_Namen haben.',
+    onlyOne: 'Eine Abteilung kann genau einem Mitarbeiter zugeordnet sein.',
+    multiAttrOf1: 'Ein Mitarbeiter kann mehrere Mitarbeiter_Namen haben.',
+    noun1: 'Mitarbeiter',
+    noun2: 'Abteilung',
+    nounA: 'Mitarbeiter_Name',
+  },
+];
+
+export function fdKey(r: Rnd, seen: string[] = []): MctItem {
+  const k = pickFresh(keyReadings, (x) => `fk:${x.id}`, seen, r);
+  const [a, b, c] = k.attrs;
+  const stmts: TfStatement[] = [
+    {
+      text: k.multi2,
+      truth: true,
+      why: `Der Schlüssel besteht aus ${a} und ${c} zusammen. Dieselbe ${a} darf daher mit mehreren Werten von ${c} vorkommen.`,
+    },
+    {
+      text: k.multiAttr,
+      truth: true,
+      why: `${c} bestimmt ${b} nicht. Zu einem Wert von ${c} gibt es mehrere Zeilen mit verschiedener ${a} und damit mit verschiedenem ${b}.`,
+    },
+    {
+      text: k.onlyOne,
+      truth: false,
+      why: `Zu einem Wert von ${c} dürfen mehrere Zeilen mit verschiedener ${a} gehören. Es ist also nicht auf einen Eintrag beschränkt.`,
+    },
+    {
+      text: k.multiAttrOf1,
+      truth: false,
+      why: `Die funktionale Abhängigkeit ${a} → ${b} legt fest: zu jeder ${a} gibt es genau einen Wert von ${b}.`,
+    },
+  ];
+  return {
+    kind: 'tf',
+    id: `mct-fdkey-${k.id}`,
+    src: `fk:${k.id}`,
+    chapter: '05',
+    points: 6,
+    d: {
+      intro: `Gegeben ist die Relation ${k.rel} ( ${a}, ${b}, ${c} )\nmit dem Primärschlüssel ( ${a}, ${c} )\nund der funktionalen Abhängigkeit ${a} → ${b}.`,
+      question: 'Welche der folgenden Aussagen sind für diese Relation richtig? Entscheiden Sie für jede Aussage.',
+      statements: shuffle(stmts, r),
     },
   };
 }
@@ -456,7 +532,7 @@ export function ddlRead(r: Rnd, seen: string[] = []): MctItem {
     id: `mct-ddl-${d.id}`,
     src: `dd:${d.id}`,
     chapter: '06',
-    points: 3,
+    points: 2,
     d: {
       intro: 'Es werden folgende Tabellen erstellt sowie ggf. modifiziert:',
       code: d.code,
@@ -514,21 +590,44 @@ export function specPick(r: Rnd, seen: string[] = []): MctItem {
 }
 
 /**
- * Anteile der Fragetypen. DDL und SQL-DML/DQL machen 9 von 30 Fragen aus; Kardinalitaeten bleiben bei 5.
- * Die Normalisierung deckt Schluessel, 2NF und 3NF ab. Alle Kapitel folgen in der Reihenfolge der Skripte.
+ * Anteile der Fragetypen. Etwa 30 % sind SQL (DDL lesen, DML/DQL lesen), Kardinalitaeten (Kraehenfuss) bleiben bei 5 Fragen.
+ * Bei 30 Fragen sind das 9 SQL-Fragen (30 %) und 5 Kardinalitaetsfragen, dazu alle Kapitel in der Reihenfolge der Skripte.
  */
-const MIX: Mix[] = [
+/** Aufbau bis v0.17.0 (30 Fragen); gespeicherte Klausuren damit weiter aufbauen, nur mit den neuen Punkten je Typ */
+/** Joins gab es im echten MCT 1 nicht (sie kommen erst mit SQL-DQL, Skript 09 ff.) */
+const mct1Readings = sqlReadings.filter((d) => !/\bJOIN\b/i.test(JSON.stringify(d)));
+
+const MIX_LEGACY: Mix[] = [
   { n30: 2, make: (r, s) => erPick(r, false, s) },
   { n30: 3, make: (r, s) => erPick(r, true, s) },
   { n30: 3, make: (r, s) => specPick(r, s) },
-  { n30: 3, make: (r, s) => nfPk(r, s) },
-  { n30: 2, make: (r, s) => nf3(r, s) },
+  { n30: 3, make: (r) => nfPk(r) },
+  { n30: 2, make: (r) => nf3(r) },
   { n30: 2, make: (r, s) => nf2(r, s) },
   { n30: 3, make: (r, s) => relPick(r, s) },
   { n30: 3, make: (r, s) => erRel(r, s) },
   { n30: 2, make: (r, s) => ddlRead(r, s) },
-  { n30: 7, make: (r, s) => sqlRead(r, s) },
+  { n30: 7, make: (r, s) => ({ ...sqlRead(r, s), points: 2 }) },
 ];
+
+const MIX: Mix[] = [
+  { n30: 2, make: (r, s) => erPick(r, false, s) },
+  { n30: 2, make: (r, s) => erPick(r, true, s) },
+  { n30: 1, make: (r, s) => specPick(r, s) },
+  { n30: 1, make: (r) => nfPk(r) },
+  { n30: 1, make: (r, s) => fdKey(r, s) },
+  { n30: 1, make: (r) => nf3(r) },
+  { n30: 1, make: (r, s) => relPick(r, s) },
+  { n30: 2, make: (r, s) => erRel(r, s) },
+  { n30: 1, make: (r, s) => ddlRead(r, s) },
+  { n30: 4, make: (r, s) => ({ ...sqlRead(r, s, mct1Readings), points: 2 }) },
+];
+
+/** Echter MCT 1: 16 Aufgaben, 55 Punkte, 28 Minuten (eine halbe Minute pro Punkt) */
+const MCT1_ITEMS = MIX.reduce((a, m) => a + m.n30, 0);
+const MCT1_POINTS = 55;
+const MCT1_MINUTES = 28;
+
 
 /* ---------------- MCT 2: Relationale Algebra, ACID, Wissensfragen ---------------- */
 
@@ -625,7 +724,7 @@ export function knowledge(r: Rnd, seen: string[], filter: (q: McQuestion) => boo
   const base = {
     id: `mct-mc-${q.id}`,
     src: `mc:${q.id}`,
-    chapter: q.chapter as '08' | '09' | 'SQL',
+    chapter: q.chapter as '08' | '09' | '10' | '11' | 'SQL',
     title: 'Wissensfrage',
     topicId: q.topicId,
     href: `#/lernen/${q.topicId}`,
@@ -647,20 +746,22 @@ export function knowledge(r: Rnd, seen: string[], filter: (q: McQuestion) => boo
 
 type Mix = { n30: number; make: (r: Rnd, seen: string[]) => MctItem };
 
-/** MCT 2: Skripte 07 (DML, Transaktionen), 08 (ACID) und 09 (SQL-DQL 1 mit Relationaler Algebra) */
+/** MCT 2: Skripte 07 (DML, Transaktionen), 08 (ACID) 09 (SQL-DQL 1 mit Relationaler Algebra), 10 (SQL-DQL 2) und 11 (SQL-DQL 3) */
 const MIX2: Mix[] = [
-  { n30: 10, make: (r, s) => ({ ...sqlRead(r, s, [...sqlReadings, ...mct2Readings]), title: 'SQL-Skript beurteilen', href: '#/dml' }) },
-  { n30: 3, make: (r, s) => knowledge(r, s, (q) => q.topicId === 'sql-dml') },
+  { n30: 7, make: (r, s) => ({ ...sqlRead(r, s, [...sqlReadings, ...mct2Readings]), title: 'SQL-Skript beurteilen', href: '#/dml' }) },
+  { n30: 2, make: (r, s) => knowledge(r, s, (q) => q.topicId === 'sql-dml') },
   { n30: 2, make: (r, s) => acidPick(r, s) },
-  { n30: 4, make: (r, s) => knowledge(r, s, (q) => q.chapter === '08') },
-  { n30: 4, make: (r, s) => raPick(r, s) },
-  { n30: 3, make: (r, s) => raResult(r, s) },
-  { n30: 4, make: (r, s) => knowledge(r, s, (q) => q.chapter === '09') },
+  { n30: 2, make: (r, s) => knowledge(r, s, (q) => q.chapter === '08') },
+  { n30: 3, make: (r, s) => raPick(r, s) },
+  { n30: 2, make: (r, s) => raResult(r, s) },
+  { n30: 2, make: (r, s) => knowledge(r, s, (q) => q.chapter === '09') },
+  { n30: 5, make: (r, s) => knowledge(r, s, (q) => q.chapter === '10' && q.topicId !== '10-zusatzthemen') },
+  { n30: 5, make: (r, s) => knowledge(r, s, (q) => q.chapter === '11') },
 ];
 
 /** Anzahl Fragen je Typ: bei 30 Fragen genau n30, sonst anteilig (Groesster-Rest-Verfahren), jeder Typ mindestens einmal, wenn die Anzahl reicht */
 export function mctCounts(n: number, mix: Mix[] = MIX): number[] {
-  const raw = mix.map((m) => (m.n30 * n) / 30);
+  const raw = mix.map((m) => (m.n30 * n) / mix.reduce((a, x) => a + x.n30, 0));
   const c = raw.map((x) => Math.floor(x + 1e-9));
   let rest = n - c.reduce((a, b) => a + b, 0);
   const order = raw.map((x, i) => [x - Math.floor(x + 1e-9), i]).sort((a, b) => b[0] - a[0]);
@@ -676,7 +777,7 @@ export function mctCounts(n: number, mix: Mix[] = MIX): number[] {
 }
 
 /** Fragen erzeugen, nach Skripten sortieren und auf die Gesamtpunktzahl bringen */
-function assemble(r: Rnd, avoid: string[], count: number, mix: Mix[], chapterOrder: string[], total: number, order: 'chapter' | 'mixed' = 'chapter'): MctItem[] {
+function assemble(r: Rnd, avoid: string[], count: number, mix: Mix[], chapterOrder: string[], total?: number, flexOnly?: (it: MctItem) => boolean, order: 'chapter' | 'mixed' = 'chapter'): MctItem[] {
   const seen = [...avoid];
   const out: MctItem[] = [];
   mctCounts(count, mix).forEach((n, t) => {
@@ -685,8 +786,8 @@ function assemble(r: Rnd, avoid: string[], count: number, mix: Mix[], chapterOrd
   // Reihenfolge wie in den Skripten, innerhalb eines Kapitels gemischt
   const ordered = chapterOrder.flatMap((ch) => shuffle(out.filter((it) => it.chapter === ch), r));
   // Rest der Gesamtpunktzahl auf die Tabellenfragen verteilen
-  const flex = ordered.filter((it) => it.kind === 'tf');
-  let diff = total - ordered.reduce((a, it) => a + it.points, 0);
+  const flex = ordered.filter((it) => it.kind === 'tf' && (!flexOnly || flexOnly(it)));
+  let diff = total === undefined ? 0 : total - ordered.reduce((a, it) => a + it.points, 0);
   for (let k = 0, guard = 0; diff !== 0 && flex.length && guard < 2000; k = (k + 1) % flex.length, guard++) {
     const step = diff > 0 ? 1 : -1;
     if (flex[k].points + step < 2) continue;
@@ -702,10 +803,25 @@ function assemble(r: Rnd, avoid: string[], count: number, mix: Mix[], chapterOrd
   });
 }
 
-/** MCT 1 mit `count` Fragen (eine pro Minute) und zwei Punkten je Frage (30 Fragen = 60 Punkte) */
-export const buildMct = (r: Rnd, avoid: string[] = [], count = 30, order: 'chapter' | 'mixed' = 'chapter'): MctItem[] =>
-  assemble(r, avoid, count, MIX, ['02', '03', '04', '05', '06', 'SQL'], 2 * count, order);
+/**
+ * MCT 1 wie der echte Test: 16 Aufgaben, 55 Punkte, 28 Minuten (eine halbe Minute pro Punkt). Kardinalitaeten und einfache
+ * Auswahlfragen 1 Punkt, Primaerschluessel, Schluessel und 3NF je 6, Teiltransformationen 8, Code lesen ab 2 (der Rest bis 55 kommt dort drauf).
+ * `count` sind Minuten. `legacy`: Aufbau bis v0.17.0 (30 Fragen) mit den neuen Punkten je Typ.
+ */
+export const buildMct = (r: Rnd, avoid: string[] = [], count = MCT1_MINUTES, legacy = false, order: 'chapter' | 'mixed' = 'chapter'): MctItem[] =>
+  legacy
+    ? assemble(r, avoid, count, MIX_LEGACY, ['02', '03', '04', '05', '06', 'SQL'], undefined, undefined, order)
+    : assemble(r, avoid, Math.round((count * MCT1_ITEMS) / MCT1_MINUTES), MIX, ['02', '03', '04', '05', '06', 'SQL'], Math.round((count * MCT1_POINTS) / MCT1_MINUTES), (it) => it.chapter === 'SQL' || it.chapter === '06', order);
 
-/** MCT 2 mit `count` Fragen und anderthalb Punkten je Frage (30 Fragen = 45 Punkte) */
-export const buildMct2 = (r: Rnd, avoid: string[] = [], count = 30, order: 'chapter' | 'mixed' = 'chapter'): MctItem[] =>
-  assemble(r, avoid, count, MIX2, ['SQL', '08', '09'], Math.round(1.5 * count), order);
+/**
+ * MCT 2: 45 Punkte, eine halbe Minute pro Punkt = 23 Minuten (aufgerundet). Aufgabenzahl und Punkte stehen hier an einer Stelle und
+ * lassen sich anpassen, sobald der echte MCT 2 bekannt ist (die Typen und ihre Anteile sind in MIX2 oben; Punkte je Typ ueber `points`).
+ * `count` sind Minuten. `legacy`: Aufbau bis v0.17.0 (eine Frage pro Minute, 1,5 Punkte je Frage).
+ */
+const MCT2_ITEMS = MIX2.reduce((a, m) => a + m.n30, 0);
+const MCT2_POINTS = 45;
+const MCT2_MINUTES = 23;
+export const buildMct2 = (r: Rnd, avoid: string[] = [], count = MCT2_MINUTES, legacy = false, order: 'chapter' | 'mixed' = 'chapter'): MctItem[] =>
+  legacy
+    ? assemble(r, avoid, count, MIX2, ['SQL', '08', '09', '10', '11'], Math.round(1.5 * count), undefined, order)
+    : assemble(r, avoid, Math.round((count * MCT2_ITEMS) / MCT2_MINUTES), MIX2, ['SQL', '08', '09', '10', '11'], Math.round((count * MCT2_POINTS) / MCT2_MINUTES), undefined, order);

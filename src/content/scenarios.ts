@@ -8,6 +8,11 @@ import { DATA_A, DATA_B, HOCHSCHULE_SCHEMA, HOCHSCHULE_TABLES } from './hochschu
 import { GASTRO_A, GASTRO_B, GASTRO_RELATIONS, GASTRO_SCHEMA } from './scenarios/gastro';
 import { MARKTPLATZ_A, MARKTPLATZ_B, MARKTPLATZ_RELATIONS, MARKTPLATZ_SCHEMA, MARKTPLATZ_TABLES } from './scenarios/marktplatz';
 import { FIRMA_A, FIRMA_B, FIRMA_RELATIONS, FIRMA_SCHEMA } from './scenarios/firma';
+import { COWORKERS_A, COWORKERS_B, COWORKERS_RELATIONS, COWORKERS_SCHEMA } from './scenarios/coworkers';
+import { TIERHEIM_A, TIERHEIM_B, TIERHEIM_RELATIONS, TIERHEIM_SCHEMA, TIERHEIM_TABLES } from './scenarios/tierheim';
+import { ABGABEN_A, ABGABEN_B, ABGABEN_RELATIONS, ABGABEN_SCHEMA, ABGABEN_TABLES } from './scenarios/abgaben';
+import { AUTOHAUS_A, AUTOHAUS_B, AUTOHAUS_RELATIONS, AUTOHAUS_SCHEMA, AUTOHAUS_TABLES } from './scenarios/autohaus';
+import { SHOP_A, SHOP_B, SHOP_RELATIONS, SHOP_SCHEMA, SHOP_TABLES } from './scenarios/onlineshop';
 import { PROJEKTE_A, PROJEKTE_B, PROJEKTE_RELATIONS, PROJEKTE_SCHEMA } from './scenarios/projekte';
 
 export interface Scenario {
@@ -75,6 +80,61 @@ export const scenarios: Scenario[] = [
     dataB: FIRMA_B,
     tables: ['Mitarbeiter'],
     relations: FIRMA_RELATIONS,
+  },
+  {
+    id: 'coworkers',
+    name: 'Coworkers',
+    description: 'Mitarbeitende mit Adresse (teilweise NULL), Gehalt und Einstellungsdatum sowie die Projekte, die sie leiten.',
+    origin: 'Folien zu SQL-DQL 2 (Hörsaalübungen zu WHERE, Datum und Outer Joins)',
+    schema: COWORKERS_SCHEMA,
+    dataA: COWORKERS_A,
+    dataB: COWORKERS_B,
+    tables: ['Coworkers', 'Projects'],
+    relations: COWORKERS_RELATIONS,
+  },
+  {
+    id: 'tierheim',
+    name: 'Tierheim',
+    description: 'Mitarbeitende, Adoptierende, Tiere und die Adoptionen mit Datum.',
+    origin: 'Übung 8, Aufgabe 1 (SELECT-Befehle mit Selektion)',
+    schema: TIERHEIM_SCHEMA,
+    dataA: TIERHEIM_A,
+    dataB: TIERHEIM_B,
+    tables: TIERHEIM_TABLES,
+    relations: TIERHEIM_RELATIONS,
+  },
+  {
+    id: 'abgaben',
+    name: 'Abgaben',
+    description: 'Studierende, Kurse, Aufgaben mit Abgabedatum und Einreichungen mit Zeitstempel.',
+    origin: 'Übung 8, Aufgabe 2 (SELECT-Befehle mit JOINs)',
+    schema: ABGABEN_SCHEMA,
+    dataA: ABGABEN_A,
+    dataB: ABGABEN_B,
+    tables: ABGABEN_TABLES,
+    relations: ABGABEN_RELATIONS,
+  },
+  {
+    id: 'autohaus',
+    name: 'Autohaus',
+    description: 'Verkäuferinnen, Kunden, Fahrzeuge und Verkäufe mit Datum und Endpreis.',
+    origin: 'Hörsaalübung in Skript 10 (SQL-DQL 2/3)',
+    schema: AUTOHAUS_SCHEMA,
+    dataA: AUTOHAUS_A,
+    dataB: AUTOHAUS_B,
+    tables: AUTOHAUS_TABLES,
+    relations: AUTOHAUS_RELATIONS,
+  },
+  {
+    id: 'onlineshop',
+    name: 'Onlineshop',
+    description: 'Produkte mit Preis und Lagermenge, Mitarbeitende, Kunden und ihre Bestellungen mit Bestell- und Lieferdatum.',
+    origin: 'Übung 9 (SELECT mit Mengenoperatoren und Unterabfragen)',
+    schema: SHOP_SCHEMA,
+    dataA: SHOP_A,
+    dataB: SHOP_B,
+    tables: SHOP_TABLES,
+    relations: SHOP_RELATIONS,
   },
   {
     id: 'marktplatz',

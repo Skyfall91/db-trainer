@@ -7,9 +7,9 @@ import { useProgress } from '../progress';
 
 type Filter = { scenario: string; level: 0 | 1 | 2 | 3; kind: '' | 'dql' | 'dml'; topic: string };
 // DML-Aufgaben (Daten ändern) und DQL-Aufgaben (Abfragen) haben je einen eigenen Bereich.
-// Bei den Abfragen gibt es bisher die Aufgaben zu Skript 09 (SQL-DQL 1), weitere Kapitel folgen.
+// Bei den Abfragen gibt es bisher die Aufgaben zu Skript 09 (SQL-DQL 1) und Skript 10 (SQL-DQL 2).
 const DML_ONLY = sqlExercises.filter((e) => e.kind === 'dml');
-const DQL_ONLY = sqlExercises.filter((e) => e.kind === 'dql' && topicById(e.topicId)?.chapter === '09');
+const DQL_ONLY = sqlExercises.filter((e) => e.kind === 'dql' && ['09', '10', '11'].includes(topicById(e.topicId)?.chapter ?? ''));
 const KEY = 'dbt:sql-filter';
 
 function loadFilter(): Filter {
@@ -94,7 +94,7 @@ export function SqlList({ mode = 'dml' }: { mode?: 'dml' | 'dql' }) {
       </a>
       <h1 className="mt-2 text-3xl font-bold">{mode === 'dql' ? 'Abfragen schreiben (SELECT)' : 'Daten ändern (INSERT, UPDATE, DELETE)'}</h1>
       <p className="mt-2 max-w-2xl text-muted">
-        {mode === 'dql' ? 'Abfragen zu Skript 09 und dem 7. Übungsblatt: Spalten, Ausdrücke, Funktionen, Aggregation, GROUP BY, HAVING und ORDER BY. ' : 'Fall-Datenbanken nach Beispielen aus der Vorlesung, jeweils mit Aufgaben in drei Schwierigkeitsgraden. '}
+        {mode === 'dql' ? 'Abfragen zu den Skripten 09 bis 11 (Übungsblätter 7 bis 9): Spalten, Ausdrücke, Funktionen, Aggregation, WHERE-Operatoren, Datum, Joins, Mengenoperatoren, Unterabfragen, GROUP BY, HAVING und ORDER BY. ' : 'Fall-Datenbanken nach Beispielen aus der Vorlesung, jeweils mit Aufgaben in drei Schwierigkeitsgraden. '}
         Bewertet wird das Ergebnis, nicht die Schreibweise, auf den sichtbaren und auf verdeckten Daten.
       </p>
 
@@ -119,7 +119,7 @@ export function SqlList({ mode = 'dml' }: { mode?: 'dml' | 'dql' }) {
         <Chips
           label="Thema"
           value={f.topic}
-          options={[['', 'Alle'], ...topicsOf(mode === 'dql' ? '09' : 'SQL').filter((t) => base.some((e) => e.topicId === t.id)).map((t) => [t.id, t.title] as [string, string])]}
+          options={[['', 'Alle'], ...(mode === 'dql' ? [...topicsOf('09'), ...topicsOf('10'), ...topicsOf('11')] : topicsOf('SQL')).filter((t) => base.some((e) => e.topicId === t.id)).map((t) => [t.id, t.title] as [string, string])]}
           onChange={(v) => update({ topic: v })}
         />
         <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3">

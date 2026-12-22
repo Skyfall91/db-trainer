@@ -1,4 +1,6 @@
 import { firmaExercises } from './scenarios/firmaExercises';
+import { dql2Exercises } from './scenarios/dql2Exercises';
+import { dql3Exercises } from './scenarios/dql3Exercises';
 import { gastroExercises } from './scenarios/gastroExercises';
 import { marktplatzExercises } from './scenarios/marktplatzExercises';
 import { moreGastro, moreHochschule, moreProjekte } from './scenarios/moreExercises';
@@ -279,7 +281,7 @@ export const dmlExercises: SqlExercise[] = [
   },
 ];
 
-for (const e of [...firmaExercises, ...gastroExercises, ...projekteExercises, ...marktplatzExercises, ...moreHochschule, ...moreGastro, ...moreProjekte]) (e.kind === 'dql' ? dqlExercises : dmlExercises).push(e);
+for (const e of [...firmaExercises, ...dql2Exercises, ...dql3Exercises, ...gastroExercises, ...projekteExercises, ...marktplatzExercises, ...moreHochschule, ...moreGastro, ...moreProjekte]) (e.kind === 'dql' ? dqlExercises : dmlExercises).push(e);
 
 /** Zusaetzliche Aufgaben als einzelne Dateien in content/aufgaben/sql/*.json (z. B. aus dem Aufgaben-Editor) */
 const fileExercises = Object.values(
